@@ -2,6 +2,7 @@
   import {
     GitFork,
     Leaf,
+    PenLine,
     Send,
     Square,
     TriangleExclamationPoint,
@@ -141,7 +142,7 @@
       </div>
     {/if}
 
-    <label class="sr-only" for="prompt">Mensaje</label>
+    <label class="composer-label" for="prompt"><PenLine size={13} /> Escribe aquí tu pregunta</label>
     <textarea
       id="prompt"
       bind:this={textarea}

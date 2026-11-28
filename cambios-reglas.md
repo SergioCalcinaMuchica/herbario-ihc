@@ -315,3 +315,13 @@ Reglas tomadas de `documentacion/reglas.typ` (Johnson, *Designing with the Mind 
 **Problema.** Al terminar una respuesta, el usuario tenía que saber por su cuenta qué hacer después. El análisis de tareas ya dice cuál es el siguiente paso (por ejemplo, anotar el nombre de la etiqueta antes de ir al vivero, o comparar los cuidados con cómo la cuida hoy), pero la interfaz no lo usaba.
 
 **Cambio.** El panel se adelanta y propone el paso siguiente de la tarea con un botón. Al comparar opciones, ofrece preguntar en qué se diferencian dos de ellas. Al escoger una, recuerda anotar el nombre de la etiqueta y lo copia. Al identificar, ofrece pasar a sus cuidados. En los cuidados, lleva a "Preguntar ¿Por qué?", luego propone contar cómo la cuida hoy y al final fijar la respuesta. Cuando la propuesta es escribir algo, el botón solo deja la frase empezada en la caja de escritura (como "Hasta ahora la riego cada "), y el usuario la termina y decide si la envía.
+
+### Regla 5.4
+
+**Regla.** Usar color, grosor de fuente o formas distintivas para que la información importante resalte.
+
+**Pantalla.** Caja de escritura, abajo en el centro.
+
+**Problema.** La caja de escritura se veía como una tarjeta más, del mismo color que el resto, y el texto de ejemplo era lo único que indicaba que ahí se escribía. La profesora no notó cuál era la caja de entrada de texto.
+
+**Cambio.** La caja tiene un borde de color más grueso y, dentro, un campo blanco con su propio borde, más alto y con letra más grande. Encima lleva la etiqueta visible "Escribe aquí tu pregunta" con un ícono de lápiz.
