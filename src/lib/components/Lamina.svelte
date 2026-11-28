@@ -51,6 +51,7 @@
     replaceTerm,
     restoreTerms,
     resume,
+    send,
     stopGeneration,
     togglePin,
     toast
@@ -102,9 +103,10 @@
   const doors = [
     {
       title: 'Escoger una planta',
-      text: 'Dime cómo es tu espacio y qué buscas.',
+      text: 'Te pregunto para qué la quieres y cómo es tu casa.',
       goal: 'elegir' as const,
-      prompt: 'Quiero elegir una planta para interior. Tengo poca luz y riego poco.'
+      // La caja queda vacía: la IA pregunta primero y no escribe por el usuario.
+      prompt: ''
     },
     {
       title: 'Identificar una planta',
@@ -147,6 +149,15 @@
     if (key.startsWith('tamaño') || key.startsWith('tamano') || key.startsWith('espacio') || key.startsWith('porte')) return Ruler;
     if (key.startsWith('dificultad')) return Gauge;
     return Leaf;
+  }
+
+  /** Pasa a la tarea «Conocer sus cuidados» de la planta escogida. Lo decide el usuario con el botón. */
+  function careFor(n: KnowledgeNode) {
+    if (!n.reconocer) return;
+    app.composer = `¿Qué cuidados necesita ${n.reconocer.name}?`;
+    app.brief = { goal: 'cuidar' };
+    app.branchTarget = 'active';
+    send([]);
   }
 
   function startWith(door: (typeof doors)[number]) {
@@ -296,7 +307,9 @@
         <button class="btn ghost" aria-pressed={node.pinned} onclick={() => togglePin(node)}>
           <Pin size={15} fill={node.pinned ? 'currentColor' : 'none'} /> {node.pinned ? 'Fijado' : 'No fijado'}
         </button>
-        <button class="btn ghost" onclick={() => regenerate(node)}><RefreshCw size={15} /> Otra versión</button>
+        {#if !node.reconocer}
+          <button class="btn ghost" onclick={() => regenerate(node)}><RefreshCw size={15} /> Otra versión</button>
+        {/if}
         <button class="btn ghost" onclick={download}><Download size={15} /> Descargar</button>
       </div>
     </header>
@@ -408,6 +421,16 @@
       </section>
     {/if}
 
+    {#if done >= 2 && node.reconocer}
+      <section class="next-task" aria-label="Siguiente tarea">
+        <div>
+          <strong>Cuando la tengas en casa</strong>
+          <span>Aprende qué luz, riego y tierra necesita, y por qué.</span>
+        </div>
+        <button class="btn" onclick={() => careFor(node)}><Droplets size={15} /> Conocer sus cuidados</button>
+      </section>
+    {/if}
+
     {#if done >= 2 && node.params.length}
       <section class="params-block" aria-labelledby="params-title">
         <h2 id="params-title">Datos de cuidado</h2>
@@ -442,7 +465,7 @@
 
     {#if done >= 3 && node.sections.length}
       <section class="sections">
-        {#if parentNode && parentDiff.length}
+        {#if parentNode && parentDiff.length && !node.reconocer}
           <details class="section">
             <summary>
               <span class="section-title">Qué cambió desde «{parentNode.title}»</span>

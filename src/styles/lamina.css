@@ -751,3 +751,19 @@
 }
 .empty-note svg { width: 13px; height: 13px; }
 
+
+/* Siguiente tarea al escoger una planta: el usuario decide cuándo pasar a sus cuidados. */
+.next-task {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 18px;
+  padding: 14px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--panel-2);
+}
+.next-task strong { display: block; font-size: 15px; }
+.next-task span { display: block; margin-top: 2px; font-size: 13px; color: var(--muted); }
+.next-task .btn svg { color: var(--moss); }

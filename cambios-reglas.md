@@ -325,3 +325,19 @@ Reglas tomadas de `documentacion/reglas.typ` (Johnson, *Designing with the Mind 
 **Problema.** La caja de escritura se veía como una tarjeta más, del mismo color que el resto, y el texto de ejemplo era lo único que indicaba que ahí se escribía. La profesora no notó cuál era la caja de entrada de texto.
 
 **Cambio.** La caja tiene un borde de color más grueso y, dentro, un campo blanco con su propio borde, más alto y con letra más grande. Encima lleva la etiqueta visible "Escribe aquí tu pregunta" con un ícono de lápiz.
+
+### Tarea "Escoger una planta" según el análisis de tareas (reglas 7.6, 4.3, 3.1 y 6.1)
+
+**Regla.** Guiar a los usuarios hacia sus metas con embudos de proceso (7.6). Usar el color junto con otras señales (4.3). Presentar la información en listas (3.1). Usar un vocabulario simple y siempre el mismo (6.1).
+
+**Pantalla.** Entrada, preguntas de la caja de escritura, panel derecho y respuesta "Cómo reconocer".
+
+**Problema.** El recorrido de "Escoger una planta" no seguía el Plan 1 del análisis de tareas. No preguntaba para qué era la planta, hacía las mismas preguntas aunque fuera un regalo, las candidatas no decían por qué encajaban con la casa del usuario y "Elegir esta" saltaba directo a los cuidados, que es otra tarea. Además, la tarea se llamaba a veces "Elegir" y a veces "Escoger".
+
+**Cambio.**
+- Al entrar por "Escoger una planta", la caja queda vacía y la IA pregunta primero para qué la quiere (decorar, regalar o cocinar). La respuesta se escribe como la primera frase del mensaje.
+- Si es para su casa, pregunta si le llega el sol directo (y enseña a comprobarlo con la sombra al mediodía) y si hay gatos o perros. Si es para regalar, solo pregunta si debe tener flores.
+- Cada candidata muestra por qué encaja (con un visto) o no del todo (con un círculo de aviso), y una puede traer "Quizá no lo sabías". Debajo está "Descarté N plantas que quizá conocías", con el motivo de cada una.
+- Si es para cocinar, salen hierbas, y si el lugar no tiene sol la respuesta lo avisa desde la primera frase.
+- "Escoger esta" abre "Cómo reconocer…", con la forma y el color de sus hojas, el nombre que debe decir la etiqueta, "Con qué se confunde" y el bloque "Cuando la tengas en casa", desde donde el usuario decide cuándo pasar a sus cuidados.
+- La tarea se llama "Escoger" en todas partes, y el panel derecho ya no muestra la etiqueta "Tu tarea".

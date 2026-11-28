@@ -14,6 +14,10 @@ export interface Term {
 
 export interface Brief {
   goal?: 'elegir' | 'identificar' | 'diagnosticar' | 'cuidar' | '';
+  /** Para qué quiere la planta (subtarea 1.1.1 del análisis de tareas). */
+  purpose?: 'decorar' | 'regalar' | 'cocinar' | '';
+  /** Si la planta para regalar debe tener flores (subtarea 1.1.2.2). */
+  flowers?: 'si' | 'no' | '';
   light?: 'poca' | 'indirecta' | 'sol' | '';
   water?: 'bajo' | 'medio' | 'alto' | '';
   drainage?: 'si' | 'no' | 'no_se' | '';
@@ -67,6 +71,16 @@ export interface Candidate {
   size: string;
   difficulty: 1 | 2 | 3;
   pets: PetSafety;
+  /** Por qué encaja o no con lo que contó el usuario. ok = encaja; si no, es un aviso. */
+  reasons?: { ok: boolean; text: string }[];
+  /** Dato que rompe una suposición común («Quizá no lo sabías»). */
+  surprise?: string;
+}
+
+/** Planta que la IA descartó al escoger, con su motivo. */
+export interface Descarte {
+  name: string;
+  why: string;
 }
 
 export interface KnowledgeNode {
@@ -86,6 +100,10 @@ export interface KnowledgeNode {
   sections: Section[];
   cards: Card[];
   candidates?: Candidate[];
+  /** Plantas que la IA descartó al escoger, con su motivo. */
+  descartes?: Descarte[];
+  /** Respuesta de «Escoger esta»: cómo reconocer la planta escogida (subtarea 1.5). */
+  reconocer?: { name: string; scientific: string };
   brief?: Brief;
   model: string;
   version: number;

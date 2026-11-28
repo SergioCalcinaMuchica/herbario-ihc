@@ -594,7 +594,7 @@ export function buildTreeDemoSession(): Session {
     }),
     demoNode({
       id: "td-c",
-      title: "Elegir otra planta parecida",
+      title: "Escoger otra planta parecida",
       date: "2026-09-05",
       parentId: "td-root",
       prompt:

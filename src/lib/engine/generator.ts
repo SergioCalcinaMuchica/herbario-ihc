@@ -1,4 +1,4 @@
-import type { Branch, Brief, Candidate, Card, Term } from "../types";
+import type { Branch, Brief, Candidate, Card, Descarte, Term } from "../types";
 import { card, POR_QUE, VIGILAR } from "../data/factory";
 import {
   detectSpecies,
@@ -18,6 +18,7 @@ export interface Generated {
   cards: Card[];
   milestones: string[];
   candidates?: Candidate[];
+  descartes?: Descarte[];
   /** Título de la respuesta cuando la tarea lo define. */
   title?: string;
 }
@@ -71,16 +72,18 @@ export function buildContent(
     const sun =
       brief.light === "sol" || /\bsol\b|solead|terraza|balc[oó]n/.test(t);
     return {
+      title: "Tres opciones para escoger",
       species: "Selección",
       esencia: set.blurb,
       terms: [],
       actions: [
-        "Fíjate cuántas horas de luz recibe el lugar donde irá",
-        "Compara abajo la luz, el riego y el tamaño de cada una",
-        "Elige la que mejor encaje y te digo cómo cuidarla",
+        "Compara a la derecha la luz, el riego y el tamaño de cada una",
+        "Lee por qué encaja o no cada una con lo que me contaste",
+        "Escoge la que mejor encaje y te digo cómo reconocerla en el vivero",
       ],
       params: [],
-      sections: [{ title: "Cómo elegí estas tres", body: set.why }],
+      sections: [{ title: "Cómo escogí estas tres", body: set.why }],
+      descartes: set.descartes,
       cards: [
         ...cons
           .slice(0, 3)
@@ -275,12 +278,12 @@ export function buildContent(
         ? [
             "Mira si los cortes de la hoja llegan hasta el borde",
             "Busca raíces que salgan del tallo, por encima de la tierra",
-            "Elige abajo la que coincida y te digo cómo cuidarla",
+            "Elige a la derecha la que coincida y te digo cómo cuidarla",
           ]
         : [
             "Mira si las hojas nacen todas desde el centro o a lo largo de un tallo",
             "Toca una hoja: si es gruesa y dura, guarda agua; si es fina, se seca rápido",
-            "Elige abajo la que coincida y te digo cómo cuidarla",
+            "Elige a la derecha la que coincida y te digo cómo cuidarla",
           ],
       params: [
         { label: "Hojas", value: leaves },

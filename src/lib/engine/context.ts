@@ -1,12 +1,14 @@
-import type { Branch, Brief, Candidate, Card } from "../types";
+import type { Branch, Brief, Candidate, Card, Descarte } from "../types";
 import { detectBrief } from "../brief";
-import { FLOWERS, LOW_LIGHT, SAFE, SAFE_SUN, SUN } from "../data/candidates";
+import { FLOWERS, HERBS, LOW_LIGHT, SAFE, SAFE_SUN, SUN } from "../data/candidates";
+import { SORPRESAS } from "../data/reconocer";
 
 interface SelectionSet {
   candidates: Candidate[];
   label: string;
   blurb: string;
   why: string;
+  descartes: Descarte[];
 }
 
 export function isSelection(input: string, brief: Brief = {}): boolean {
@@ -21,52 +23,178 @@ function wantsPets(t: string, brief: Brief = {}): boolean {
   return brief.pets === "mascotas" || /gato|perro|mascota|niñ|toxic/.test(t);
 }
 
-export function selectionSet(t: string, brief: Brief = {}): SelectionSet {
-  const sun =
-    brief.light === "sol" || /\bsol\b|solead|terraza|balc[oó]n/.test(t);
+/** Para qué quiere la planta: lo que respondió o, si no, lo que se lee en su mensaje. */
+export function purposeOf(t: string, brief: Brief = {}): "decorar" | "regalar" | "cocinar" {
+  if (brief.purpose) return brief.purpose;
+  if (/regal/.test(t)) return "regalar";
+  if (/cocin|\bté\b|hierba|arom[aá]tica|infusi/.test(t)) return "cocinar";
+  return "decorar";
+}
+
+/** Cuánta luz pide una planta, de 1 (poca) a 3 (sol directo). */
+function lightLevel(light: string): number {
+  const l = light.toLowerCase();
+  if (/sol o media/.test(l)) return 2.5;
+  if (/sol/.test(l)) return 3;
+  if (/poca o media/.test(l)) return 1.5;
+  if (/poca/.test(l)) return 1;
+  return 2;
+}
+
+/** Cuánta luz tiene el lugar del usuario, si lo dijo. */
+function userLight(t: string, brief: Brief): number | null {
+  if (brief.light === "sol" || /sol directo|solead|terraza/.test(t)) return 3;
+  if (brief.light === "indirecta") return 2;
+  if (brief.light === "poca" || /poca luz|sin sol|sombra|ventana norte/.test(t)) return 1;
+  return null;
+}
+
+/** Por qué cada candidata encaja o no con lo que contó el usuario, y un dato curioso en la primera que lo tenga. */
+function explain(list: Candidate[], t: string, brief: Brief, purpose: string): Candidate[] {
+  const light = purpose === "regalar" ? null : userLight(t, brief);
   const pets = wantsPets(t, brief);
+  let surprised = false;
+  return list.map((c) => {
+    const reasons: { ok: boolean; text: string }[] = [];
+    if (light !== null) {
+      const need = lightLevel(c.light);
+      if (Math.abs(need - light) <= 0.5)
+        reasons.push({
+          ok: true,
+          text:
+            light === 1
+              ? "Vive con poca luz, como tu lugar."
+              : light === 3
+                ? "Aguanta el sol directo de tu lugar."
+                : "Le gusta la luz indirecta, como la de tu lugar.",
+        });
+      else if (need > light)
+        reasons.push({
+          ok: false,
+          text: purpose === "cocinar" ? "Necesita más sol del que tiene tu lugar." : "Prefiere algo más de luz que la de tu lugar.",
+        });
+      else reasons.push({ ok: false, text: "Prefiere menos sol que el de tu lugar." });
+    }
+    if (pets) {
+      if (c.pets === "segura") reasons.push({ ok: true, text: "No hace daño a tu gato o perro." });
+      else if (c.pets === "precaucion") reasons.push({ ok: false, text: "Puede caerle mal a tu mascota si come mucho." });
+      else reasons.push({ ok: false, text: "Es tóxica si tu mascota muerde sus hojas." });
+    }
+    if (purpose === "regalar" && c.difficulty === 1)
+      reasons.push({ ok: true, text: "Es fácil de cuidar, buena para alguien que empieza." });
+    if (purpose === "regalar" && brief.flowers === "si") reasons.push({ ok: true, text: "Da flores." });
+    const surprise = !surprised ? SORPRESAS[c.id] : undefined;
+    if (surprise) surprised = true;
+    return { ...c, reasons, surprise };
+  });
+}
+
+export function selectionSet(t: string, brief: Brief = {}): SelectionSet {
+  const purpose = purposeOf(t, brief);
+  const set = pickSet(t, brief, purpose);
+  return { ...set, candidates: explain(set.candidates, t, brief, purpose) };
+}
+
+function pickSet(t: string, brief: Brief, purpose: string): SelectionSet {
+  const sun = brief.light === "sol" || /\bsol\b|solead|terraza|balc[oó]n/.test(t);
+  const pets = wantsPets(t, brief);
+
+  if (purpose === "cocinar") {
+    const noSun = brief.light === "poca" || brief.light === "indirecta";
+    return {
+      candidates: HERBS,
+      label: "Hierbas para cocinar",
+      blurb: noSun
+        ? "Tres hierbas para cocinar. Ojo, todas necesitan al menos 4 horas de sol, y en un lugar sin sol crecen débiles y con poco sabor."
+        : "Tres hierbas para cocinar o hacer té. Las tres crecen bien con sol directo y se cosechan cortando las puntas.",
+      why: "Escogí hierbas fáciles que se usan mucho en la cocina; descarté las que duran poco en maceta.",
+      descartes: [
+        { name: "Cilantro", why: "Florece muy rápido en maceta y deja de dar hojas." },
+        { name: "Perejil", why: "Crece lento al principio y tarda en dar hojas." },
+      ],
+    };
+  }
+  if (purpose === "regalar") {
+    if (brief.flowers === "si" || (!brief.flowers && /flor|flore/.test(t)))
+      return {
+        candidates: FLOWERS,
+        label: "Plantas con flor para regalar",
+        blurb: "Tres plantas con flor para regalar. La orquídea es la que más dura en flor y la violeta, la que menos espacio ocupa.",
+        why: "Escogí flores de interior que duran; descarté las que necesitan sol o poda.",
+        descartes: [
+          { name: "Rosa", why: "Necesita sol directo y poda, y es difícil para quien empieza." },
+          { name: "Crisantemo", why: "Se ve muy bien, pero en interior suele durar una sola floración." },
+        ],
+      };
+    return {
+      candidates: [SAFE[0], LOW_LIGHT[0], SAFE[1]],
+      label: "Plantas fáciles para regalar",
+      blurb: "Tres plantas fáciles para regalar. Como no sabes cómo es la casa de quien la recibe, escogí las que aguantan poca luz y olvidos de riego.",
+      why: "Escogí plantas que aguantan casi cualquier casa; descarté las que piden cuidados especiales.",
+      descartes: [
+        { name: "Calathea", why: "Es muy bonita, pero se le secan los bordes si el aire está seco." },
+        { name: "Helecho", why: "Necesita riego frecuente y aire húmedo." },
+      ],
+    };
+  }
   if (pets && sun) {
     return {
       candidates: SAFE_SUN,
       label: "Suculentas seguras al sol",
-      blurb:
-        "Tres suculentas que aguantan sol directo, riego espaciado y conviven con mascotas.",
+      blurb: "Tres suculentas que aguantan sol directo, riego espaciado y conviven con mascotas.",
       why: "Prioricé seguridad con mascotas y sol directo; descarté aloe, lavanda y las de sombra.",
+      descartes: [
+        { name: "Aloe", why: "Le encanta el sol, pero es tóxico para gatos y perros." },
+        { name: "Lavanda", why: "Da flores y aroma, pero puede caerle mal a tu mascota." },
+        { name: "Cactus", why: "Aguanta sol y olvidos, pero sus espinas lastiman a las mascotas curiosas." },
+      ],
     };
   }
   if (pets) {
     return {
       candidates: SAFE,
       label: "Plantas seguras con mascotas",
-      blurb:
-        "Sin tóxicas para gatos ni perros: la peperomia es la que más se acerca al riego quincenal; la cinta y la palma piden agua cada semana.",
+      blurb: "Tres plantas que no hacen daño a gatos ni perros. La cinta es la que mejor vive con poca luz.",
       why: "Prioricé seguridad con mascotas y riego espaciado; descarté potos, ZZ y sansevieria.",
+      descartes: [
+        { name: "Potos", why: "Aguanta poca luz, pero es tóxico para gatos y perros." },
+        { name: "ZZ", why: "Es muy resistente, pero es tóxica si tu mascota muerde sus hojas." },
+        { name: "Sansevieria", why: "Aguanta olvidos, pero es tóxica para gatos y perros." },
+      ],
     };
   }
   if (/flor|flore/.test(t)) {
     return {
       candidates: FLOWERS,
       label: "Plantas con flor",
-      blurb:
-        "Tres opciones con flor en interior: la orquídea dura más y la violeta ocupa menos.",
+      blurb: "Tres opciones con flor en interior: la orquídea dura más y la violeta ocupa menos.",
       why: "Prioricé flor duradera y luz indirecta; descarté las que piden sol directo.",
+      descartes: [{ name: "Rosa", why: "Necesita sol directo y poda frecuente." }],
     };
   }
   if (sun) {
     return {
       candidates: SUN,
       label: "Plantas de sol",
-      blurb:
-        "Tres plantas de sol directo y riego espaciado: el cactus es el más resistente y la lavanda, el más aromático.",
+      blurb: "Tres plantas de sol directo y riego espaciado: el cactus es el más resistente y la lavanda, el más aromático.",
       why: "Prioricé sol directo y sustrato drenante; descarté las de sombra.",
+      descartes: [
+        { name: "Potos", why: "Con sol directo se le queman las hojas." },
+        { name: "Calathea", why: "El sol directo le quema y le destiñe las hojas." },
+        { name: "Helecho", why: "Se seca muy rápido con sol directo." },
+      ],
     };
   }
   return {
     candidates: LOW_LIGHT,
     label: "Plantas de poca luz",
-    blurb:
-      "Tres plantas que viven en interior con poca luz y riego cada dos semanas. La sansevieria es la más dura; el potos, la que más crece.",
+    blurb: "Tres plantas que viven en interior con poca luz y riego cada dos semanas. La sansevieria es la más dura; el potos, la que más crece.",
     why: "Prioricé luz indirecta, riego espaciado y tamaño de interior; descarté las que no toleran poca luz.",
+    descartes: [
+      { name: "Monstera", why: "Es muy decorativa, pero con poca luz no le salen hojas con cortes." },
+      { name: "Orquídea", why: "Necesita luz más fuerte para volver a florecer." },
+      { name: "Cactus", why: "Necesita sol directo varias horas." },
+    ],
   };
 }
 
@@ -116,13 +244,14 @@ export function suggestAssumptions(
       text: "El sustrato húmedo puede venir de un riego reciente",
     });
   }
-  if (!brief.drainage && !/dren|orificio|agujero/.test(t)) {
+  // Al escoger una planta todavía no hay maceta, así que no se supone nada de ella.
+  if (!isSelection(t, brief) && !brief.drainage && !/dren|orificio|agujero/.test(t)) {
     out.push({ id: "drenaje", text: "La maceta tiene orificio de drenaje" });
   }
   if (/amarill|mancha/.test(t) && !/semana|día|dias|mes/.test(t)) {
     out.push({ id: "tiempo", text: "El síntoma lleva menos de una semana" });
   }
-  if (isSelection(t, brief)) {
+  if (isSelection(t, brief) && purposeOf(t, brief) !== "regalar") {
     out.push({
       id: "tamano",
       text: "El espacio admite una maceta de hasta 20 cm de diámetro",
@@ -170,7 +299,7 @@ export function briefSummary(brief: Brief | undefined): string[] {
   const out: string[] = [];
   const goal = (
     {
-      elegir: "Elegir planta",
+      elegir: "Escoger una planta",
       identificar: "Identificar",
       diagnosticar: "Diagnosticar",
       cuidar: "Cuidar",
@@ -222,7 +351,13 @@ export function briefSummary(brief: Brief | undefined): string[] {
       nada: "Sin abono ni trasplante",
     } as Record<string, string>
   )[brief.recent ?? ""];
-  [goal, light, water, drain, pets, space, since, recent].forEach(
+  const purpose = (
+    { decorar: "Para decorar", regalar: "Para regalar", cocinar: "Para cocinar" } as Record<string, string>
+  )[brief.purpose ?? ""];
+  const flowers = (
+    { si: "Con flores", no: "Solo hojas" } as Record<string, string>
+  )[brief.flowers ?? ""];
+  [goal, purpose, flowers, light, water, drain, pets, space, since, recent].forEach(
     (v) => v && out.push(v),
   );
   return out;

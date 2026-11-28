@@ -5,6 +5,7 @@
     applySymptom,
     detectBrief,
     inferGoal,
+    PURPOSE_TEXT,
     questionsFor,
     type BriefGoal,
     type BriefQuestion
@@ -68,6 +69,11 @@
       app.composer = applySymptom(app.composer, value);
     } else if (question.target === 'goal') {
       app.brief.goal = value as BriefGoal;
+    } else if (question.target === 'purpose') {
+      // La respuesta se vuelve la primera frase del mensaje, y el usuario la puede editar.
+      app.brief.purpose = value as Brief['purpose'];
+      const rest = Object.values(PURPOSE_TEXT).reduce((t, frase) => t.replace(frase, ''), app.composer).trim();
+      app.composer = [PURPOSE_TEXT[value], rest].filter(Boolean).join(' ');
     } else {
       (app.brief as Record<string, string>)[question.target] = value;
     }
@@ -104,7 +110,7 @@
   }
 </script>
 
-{#if open || app.composer.trim().length > 4}
+{#if open || app.composer.trim().length > 4 || app.brief.goal}
   <div class="brief-line">
     <div class="brief-known">
       <span class="brief-label"><Sparkles size={12} /> Entiendo</span>

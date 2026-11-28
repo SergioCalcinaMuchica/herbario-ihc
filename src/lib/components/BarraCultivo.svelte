@@ -45,7 +45,7 @@
   const activeGoal = $derived(app.brief.goal || current?.brief?.goal || '');
   const placeholder = $derived(
     activeGoal === 'elegir' || branch?.species === 'Varias especies'
-      ? 'Describe tu espacio, luz, riego o si hay mascotas…'
+      ? 'Cuéntame para qué quieres la planta y dónde irá…'
       : activeGoal === 'identificar'
         ? 'Describe hojas, tallo, tamaño o dónde está la planta…'
         : 'Cuéntame qué le pasa a tu planta…'
@@ -92,7 +92,8 @@
   function submit() {
     if (!canSend) return;
     if (mismatch) return;
-    send(assumptions());
+    // Las preguntas ya se respondieron: se cierran para que la respuesta quede a la vista.
+    if (send(assumptions())) briefOpen = false;
   }
 
   function sendForSpecies() {
@@ -109,6 +110,14 @@
 
   $effect(() => {
     if (!app.activeNodeId) textarea?.focus();
+  });
+
+  // Al entrar por «Escoger una planta», la IA hace su primera pregunta sin esperar a que escribas.
+  let lastGoal = '';
+  $effect(() => {
+    const goal = app.activeNodeId ? '' : app.brief.goal ?? '';
+    if (goal && goal !== lastGoal && goal === 'elegir' && !app.composer.trim()) briefOpen = true;
+    lastGoal = goal;
   });
 </script>
 

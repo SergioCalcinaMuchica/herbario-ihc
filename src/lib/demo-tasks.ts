@@ -52,7 +52,7 @@ export const demoBranches: Branch[] = [
       node({
         id: "demo-comprar-1",
         branchId: "demo-comprar",
-        title: "Elegir planta para salón con poca luz y gato",
+        title: "Escoger una planta para salón con poca luz y gato",
         species: "Varias especies",
         date: "2026-11-02",
         generatedAt: "2026-11-02 09:15",

@@ -5,6 +5,7 @@ import { buildStressSession, buildTreeDemoSession } from "../data/demos";
 import { mergeGenerated, promptSpecies, titleFor } from "../engine/context";
 import { buildContent, type Generated } from "../engine/generator";
 import { careFor, careParams } from "../engine/cuidados";
+import { RECONOCER } from "../data/reconocer";
 import { app, setGenTimer, stopGeneration, stopTimer, streamingNode, toast } from "./state.svelte";
 import { activeBranch, activeNode, branchOf, openNode, switchSession } from "./queries";
 import { touch } from "./cards";
@@ -16,6 +17,7 @@ function applyGenerated(node: KnowledgeNode, content: Generated) {
   node.params = content.params;
   node.sections = content.sections;
   node.candidates = content.candidates;
+  node.descartes = content.descartes;
   node.milestones = content.milestones;
   node.species = content.species || node.species;
   node.cards = mergeGenerated(node.cards, content.cards);
@@ -104,8 +106,73 @@ export function newConsultation() {
   app.rightOpen = false;
 }
 
+/** Respuesta de «Escoger esta»: cómo reconocer la planta en el vivero (subtarea 1.5). */
+function recognize(parent: KnowledgeNode, c: Candidate) {
+  let branch = app.session.branches.find((b) => b.species === c.scientific);
+  if (!branch) {
+    app.session.branches.push({
+      id: uid("b"),
+      name: c.name,
+      species: c.scientific,
+      closed: false,
+      nodes: [],
+    });
+    branch = app.session.branches[app.session.branches.length - 1];
+  }
+  branch.closed = false;
+  const r = RECONOCER[c.id];
+  const why = [
+    ...(c.reasons ?? []).filter((x) => x.ok).map((x) => x.text.replace(/\.$/, "")),
+    c.fit,
+  ];
+  const n = node({
+    id: uid("n"),
+    branchId: branch.id,
+    parentId: parent.id,
+    title: `Cómo reconocer ${c.name}`,
+    species: c.scientific,
+    prompt: `Escogí ${c.name}. ¿Cómo la reconozco?`,
+    esencia: `${r?.hojas ?? c.fit + "."} En el vivero puede tener otro nombre común, así que fíjate que la etiqueta diga ${c.scientific}.`,
+    actions: [
+      `Pregunta por ${c.name} y revisa que la etiqueta diga ${c.scientific}`,
+      "Compara la forma y el color de sus hojas con la descripción de arriba",
+      ...(r ? [`Si dudas, recuerda que se confunde con ${r.confunde}`] : []),
+    ],
+    params: [
+      { label: "Luz", value: c.light },
+      { label: "Riego", value: c.water },
+      { label: "Tamaño", value: c.size },
+      { label: "Mascotas", value: c.pets === "segura" ? "Segura" : c.pets === "toxica" ? "Tóxica" : "Con precaución" },
+    ],
+    sections: [
+      ...(r ? [{ title: "Con qué se confunde", body: `Se puede confundir con ${r.confunde}. ${r.diferencia}` }] : []),
+      { title: "Por qué la escogiste", body: why.join("; ") },
+    ],
+    cards: [],
+    reconocer: { name: c.name, scientific: c.scientific },
+    brief: { goal: "elegir", purpose: parent.brief?.purpose },
+    pinned: true,
+    status: "generando",
+    milestones: ["Cómo es", "Qué hacer", "Datos"],
+    done: 0,
+    date: new Date().toISOString().slice(0, 10),
+    generatedAt: new Date().toISOString().slice(0, 16).replace("T", " "),
+  });
+  branch.nodes.push(n);
+  app.activeNodeId = n.id;
+  app.leftOpen = false;
+  app.rightOpen = false;
+  startStreaming(branch.nodes[branch.nodes.length - 1]);
+}
+
 export function chooseCandidate(c: Candidate) {
   const parent = activeNode();
+  // Al escoger una planta (tarea 1), primero se aprende a reconocerla en el vivero.
+  // Al identificar (tarea 3), la candidata ya es su planta y se pasa a sus cuidados.
+  if (parent && parent.species !== "Especie por identificar") {
+    recognize(parent, c);
+    return;
+  }
   const constraints =
     parent?.cards.filter((x) => x.type === "preferencia").map((x) => x.text) ??
     [];
@@ -269,7 +336,7 @@ export function send(
   if (!branch.species && content.species) branch.species = content.species;
   const nodeTitle =
     content.title ??
-    (content.candidates?.length ? "Tres opciones para elegir" : titleFor(text, brief));
+    (content.candidates?.length ? "Tres opciones para escoger" : titleFor(text, brief));
   const pre = assumptions.slice(0, 3).map((a) =>
     card("supuesto", a.text, {
       phase: "entrada",
@@ -294,6 +361,7 @@ export function send(
     sections: content.sections,
     cards: mergeGenerated(pre, content.cards),
     candidates: content.candidates,
+    descartes: content.descartes,
     brief: { ...brief },
     status: "generando",
     milestones: content.milestones,

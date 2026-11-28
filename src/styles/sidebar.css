@@ -338,3 +338,17 @@
 }
 .next-step .eyebrow svg { color: var(--ochre); }
 .next-step p:not(.eyebrow) { margin: 6px 0 10px; font-size: 13.5px; line-height: 1.45; color: var(--ink); }
+
+.reasons { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
+.reasons li { display: flex; align-items: flex-start; gap: 6px; font-size: 13px; font-weight: 600; line-height: 1.35; color: var(--ink-soft); }
+.reasons li svg { flex: none; margin-top: 2px; color: var(--olive-dark); }
+.reasons li.warn svg { color: var(--ochre); }
+.cand.side .needs { margin-top: 6px; }
+.surprise { display: flex; gap: 6px; margin-top: 8px; font-size: 12.5px; line-height: 1.4; color: var(--ink-soft); }
+.surprise svg { flex: none; margin-top: 2px; color: var(--ochre); }
+
+.descartes { margin-top: 12px; font-size: 13px; }
+.descartes summary { display: flex; align-items: center; gap: 5px; cursor: pointer; color: var(--muted); list-style: none; }
+.descartes summary::-webkit-details-marker { display: none; }
+.descartes[open] .chevron { transform: rotate(180deg); }
+.descartes ul { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 5px; color: var(--ink-soft); line-height: 1.4; }

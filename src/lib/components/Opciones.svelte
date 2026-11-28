@@ -45,15 +45,18 @@
   const iconos = { elegir: Flower2, identificar: ScanLine, cuidar: Droplets };
 
   /** Viene de escoger una de las candidatas de la respuesta anterior. */
-  const escogida = $derived(!!node && !node.candidates?.length && !!parent?.candidates?.length);
+  const escogida = $derived(!!node?.reconocer || (!!node && !node.candidates?.length && !!parent?.candidates?.length));
 
   /** Pasos de cada tarea, con el número de la subtarea del análisis de tareas que apoyan. */
   const pasos = $derived.by(() => {
     const b = node?.brief ?? app.brief;
     if (tarea === 'elegir')
       return [
-        { texto: 'Contar cómo es tu espacio', hta: '1.2', hecho: !!node || !!b.light || !!b.pets },
-        { texto: 'Contar cuánto tiempo le das', hta: '1.3', hecho: !!node || !!b.water },
+        { texto: 'Decir para qué la quieres', hta: '1.1', hecho: !!node || !!b.purpose },
+        // Plan 1: si es para regalar, la casa es de otra persona y no se pregunta por el lugar.
+        b.purpose === 'regalar'
+          ? { texto: 'Decir si debe tener flores', hta: '1.1.2', hecho: !!node || !!b.flowers }
+          : { texto: 'Contar cómo es el lugar donde irá', hta: '1.2', hecho: !!node || (!!b.light && !!b.pets) },
         { texto: 'Comparar las opciones', hta: '1.4', hecho: escogida },
         { texto: 'Escoger una y reconocerla', hta: '1.5', hecho: escogida && (node?.stepsDone?.length ?? 0) > 0 }
       ];
@@ -104,8 +107,6 @@
 
   const sigue = $derived.by(() => {
     if (!node || !listas) return null;
-    // Nombre común de la planta escogida, tomado de las opciones de la respuesta anterior.
-    const nombre = parent?.candidates?.find((c) => c.scientific === node.species)?.name ?? node.species;
     if (tarea === 'elegir' && node.candidates?.length && node.candidates.length > 1) {
       const [a, b] = node.candidates;
       return {
@@ -126,12 +127,6 @@
         texto: 'Si ninguna se parece, cuéntame otra parte de la planta, como el tallo o las flores.',
         accion: 'Describir otra parte',
         hacer: () => empezar('Además, el tallo de mi planta es ')
-      };
-    if (tarea === 'identificar' && escogida)
-      return {
-        texto: 'Ahora que sabes cuál es, puedes conocer sus cuidados.',
-        accion: 'Conocer sus cuidados',
-        hacer: () => empezar(`¿Qué cuidados necesita ${nombre}?`, 'cuidar')
       };
     if (tarea === 'cuidar' && actual === 1)
       return {
@@ -164,9 +159,8 @@
 
 {#if tarea}
   {@const Icono = iconos[tarea]}
-  <aside class="panel-right" aria-label="Tu tarea y sus opciones">
+  <aside class="panel-right" aria-label="Pasos y opciones">
     <section class="task-steps" aria-labelledby="task-title">
-      <p class="eyebrow">Tu tarea</p>
       <h2 id="task-title"><Icono size={17} /> {nombres[tarea]}</h2>
       <ol>
         {#each pasos as p, i (p.texto)}
@@ -204,7 +198,19 @@
                     <p class="scientific">{c.scientific}</p>
                   </div>
                 </div>
-                <p class="fit">{c.fit}</p>
+                {#if c.reasons?.length}
+                  <ul class="reasons">
+                    {#each c.reasons as r (r.text)}
+                      <li class:warn={!r.ok}>{#if r.ok}<Check size={14} />{:else}<CircleExclamationPoint size={14} />{/if} {r.text}</li>
+                    {/each}
+                  </ul>
+                  <p class="needs">{c.needs}</p>
+                {:else}
+                  <p class="fit">{c.fit}</p>
+                {/if}
+                {#if c.surprise}
+                  <p class="surprise"><Lightbulb size={14} /> <span><strong>Quizá no lo sabías.</strong> {c.surprise}</span></p>
+                {/if}
                 <dl class="cand-table">
                   <div><dt>Luz</dt><dd>{c.light}</dd></div>
                   <div><dt>Riego</dt><dd>{c.water}</dd></div>
@@ -212,7 +218,7 @@
                   <div><dt>Mascotas</dt><dd class="pet {c.pets}">{#if c.pets === 'segura'}<Check size={13} />{:else if c.pets === 'precaucion'}<CircleExclamationPoint size={13} />{:else}<TriangleExclamationPoint size={13} />{/if} {petLabel[c.pets]}</dd></div>
                 </dl>
                 <div class="cand-actions">
-                  <button class="btn tiny" onclick={() => chooseCandidate(c)}>{tarea === 'identificar' ? 'Es esta' : 'Elegir esta'} <ArrowRight size={13} /></button>
+                  <button class="btn tiny" onclick={() => chooseCandidate(c)}>{tarea === 'identificar' ? 'Es esta' : 'Escoger esta'} <ArrowRight size={13} /></button>
                   {#if candAdjustable}
                     <details class="more">
                       <summary class="btn tiny ghost more-toggle">Cambiar <ChevronDown class="chevron" size={12} /></summary>
@@ -227,6 +233,16 @@
               </article>
             {/each}
           </div>
+          {#if node.descartes?.length}
+            <details class="descartes">
+              <summary>Descarté {node.descartes.length} plantas que quizá conocías <ChevronDown class="chevron" size={13} /></summary>
+              <ul>
+                {#each node.descartes as d (d.name)}
+                  <li><strong>{d.name}.</strong> {d.why}</li>
+                {/each}
+              </ul>
+            </details>
+          {/if}
           {#if canUndo(node, 'plantas')}
             <p class="adjust-done"><CircleCheck size={14} /> Cambiaste las opciones. <button class="link" onclick={() => undoAdjust(node)}>Deshacer</button></p>
           {/if}

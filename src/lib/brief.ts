@@ -63,6 +63,13 @@ export function detectBrief(input: string): Partial<Brief> {
   if (/poco espacio|pequeñ|escritorio|estante|balc[óo]n/.test(t)) out.space = 'pequeno';
   else if (/espacio amplio|sal[óo]n|terraza|patio/.test(t)) out.space = 'amplio';
 
+  if (/regal/.test(t)) out.purpose = 'regalar';
+  else if (/cocin|\bté\b|hierba|arom[áa]tica/.test(t)) out.purpose = 'cocinar';
+  else if (/decor/.test(t)) out.purpose = 'decorar';
+
+  if (/con flor|que tenga flor|que d[ée] flor/.test(t)) out.flowers = 'si';
+  else if (/solo hojas|sin flor|basta con hojas/.test(t)) out.flowers = 'no';
+
   if (/hace (una|1) semana|menos de una semana|desde (ayer|hace poco)|empez[óo] (esta|la) semana/.test(t)) {
     out.since = 'menos_semana';
   } else if (/hace (dos|2|tres|3) semanas|un par de semanas/.test(t)) out.since = 'semanas';
@@ -91,7 +98,7 @@ const GOAL: BriefQuestion = {
     { label: 'Saber qué le pasa', value: 'diagnosticar', hint: 'Diagnóstico' },
     { label: 'Identificar una planta', value: 'identificar', hint: 'Rasgos' },
     { label: 'Aprender a cuidarla', value: 'cuidar', hint: 'Cuidados' },
-    { label: 'Elegir una planta', value: 'elegir', hint: 'Comparar' }
+    { label: 'Escoger una planta', value: 'elegir', hint: 'Comparar' }
   ],
   assumption: 'Quieres saber qué le pasa a la planta.',
   detail: 'Si buscabas cuidados o una recomendación, el enfoque de la respuesta cambia.'
@@ -192,7 +199,7 @@ const PETS: BriefQuestion = {
   id: 'pets',
   target: 'pets',
   title: '¿Hay gatos o perros en casa?',
-  help: 'Descarto plantas tóxicas antes de recomendarte una.',
+  help: 'Algunas plantas muy comunes, como el potos, hacen daño si un gato o un perro muerde sus hojas.',
   chip: 'Mascotas',
   options: [
     { label: 'Sí', value: 'mascotas' },
@@ -248,6 +255,59 @@ const GROWTH_HABIT: BriefQuestion = {
   detail: 'Un porte colgante, en roseta o leñoso descarta especies erectas.'
 };
 
+// Preguntas de «Escoger una planta», en el orden del Plan 1 del análisis de tareas.
+
+const PURPOSE: BriefQuestion = {
+  id: 'purpose',
+  target: 'purpose',
+  title: '¿Para qué quieres la planta?',
+  help: 'Una planta para regalar debe ser fácil de cuidar, una para cocinar necesita sol y una para decorar depende de tu espacio.',
+  chip: 'Para qué',
+  options: [
+    { label: 'Decorar mi casa', value: 'decorar' },
+    { label: 'Regalarla', value: 'regalar' },
+    { label: 'Cocinar o hacer té', value: 'cocinar', hint: 'Hierbas' }
+  ],
+  assumption: 'La planta es para decorar tu casa.',
+  detail: 'Si es para regalar o para cocinar, las opciones cambian.'
+};
+
+const SUN: BriefQuestion = {
+  id: 'sun',
+  target: 'light',
+  title: '¿Le llega el sol directo al lugar donde irá?',
+  help: 'Si no estás seguro, mira el lugar al mediodía. Si la luz deja una sombra marcada, es sol directo. Si la sombra es borrosa, es luz indirecta.',
+  chip: 'Sol',
+  options: [
+    { label: 'Sí, varias horas', value: 'sol', hint: 'Sombra marcada' },
+    { label: 'Solo un rato', value: 'indirecta', hint: 'Por la mañana o la tarde' },
+    { label: 'No le llega', value: 'poca', hint: 'Sombra borrosa o nada' }
+  ],
+  assumption: 'Al lugar no le llega el sol directo.',
+  detail: 'Si le llega sol varias horas, las opciones cambian por plantas de sol.'
+};
+
+const FLOWERS_Q: BriefQuestion = {
+  id: 'flowers',
+  target: 'flowers',
+  title: '¿Quieres que tenga flores?',
+  help: 'Las plantas con flor suelen pedir más luz y más atención que las de solo hojas.',
+  chip: 'Flores',
+  options: [
+    { label: 'Sí, con flores', value: 'si' },
+    { label: 'Me basta con hojas', value: 'no' }
+  ],
+  assumption: 'Le basta con hojas.',
+  detail: 'Si quieres flores, te muestro plantas con flor.'
+};
+
+/** Frase que se escribe en la caja al responder para qué es la planta. El mensaje sigue siendo del usuario. */
+export const PURPOSE_TEXT: Record<string, string> = {
+  decorar: 'Quiero una planta para decorar mi casa.',
+  regalar: 'Quiero una planta para regalar.',
+  cocinar: 'Quiero una planta para cocinar o hacer té.'
+};
+
 function isAnswered(question: BriefQuestion, brief: Brief): boolean {
   if (question.target === 'symptom') return false;
   return !!brief[question.target];
@@ -258,7 +318,8 @@ function isAnswered(question: BriefQuestion, brief: Brief): boolean {
  * Solo devuelve las que el mensaje no responde ya.
  */
 export function questionsFor(input: string, brief: Brief = {}): BriefQuestion[] {
-  if (input.trim().length < 4) return [];
+  // Al entrar por «Escoger una planta», la IA pregunta aunque la caja esté vacía.
+  if (input.trim().length < 4 && brief.goal !== 'elegir') return [];
 
   const detected = detectBrief(input);
   const answered: Brief = { ...detected, ...brief };
@@ -275,7 +336,12 @@ export function questionsFor(input: string, brief: Brief = {}): BriefQuestion[] 
   } else if (goal === 'cuidar') {
     out.push(LIGHT, WATER, DRAINAGE, RECENT);
   } else if (goal === 'elegir') {
-    out.push(PETS, LIGHT, SPACE, WATER);
+    // Plan 1: primero el propósito. Si es para regalar, la casa es de otra persona
+    // y no se pregunta por el espacio; solo si debe tener flores.
+    const purpose = answered.purpose || (/regal/i.test(input) ? 'regalar' : '');
+    out.push(PURPOSE);
+    if (purpose === 'regalar') out.push(FLOWERS_Q);
+    else out.push(SUN, PETS);
   }
 
   return out.filter((q) => !isAnswered(q, answered));
