@@ -328,3 +328,13 @@
   color: var(--ink-soft);
 }
 .to-panel svg { color: var(--moss); flex: none; }
+
+.next-step {
+  margin-top: 16px;
+  padding: 12px 13px;
+  border: 1px solid color-mix(in srgb, var(--ochre) 30%, transparent);
+  border-radius: 11px;
+  background: var(--ochre-soft);
+}
+.next-step .eyebrow svg { color: var(--ochre); }
+.next-step p:not(.eyebrow) { margin: 6px 0 10px; font-size: 13.5px; line-height: 1.45; color: var(--ink); }

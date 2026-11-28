@@ -305,3 +305,13 @@ Reglas tomadas de `documentacion/reglas.typ` (Johnson, *Designing with the Mind 
 **Problema.** Las plantas candidatas estaban dentro de la respuesta, entre el texto y los pasos, así que para compararlas había que bajar y se perdía de vista la explicación. Además, el usuario no veía en qué parte de su tarea estaba ni qué le faltaba.
 
 **Cambio.** El centro queda para construir el conocimiento (la respuesta, los pasos y el porqué). A la derecha, el panel "Tu tarea" muestra los pasos de la tarea elegida, sacados del análisis de tareas (por ejemplo, para escoger una planta: contar cómo es tu espacio, contar cuánto tiempo le das, comparar las opciones y escoger una), con los hechos marcados y el actual resaltado. Debajo están las opciones del paso actual, como las tres plantas candidatas con su tabla, "Elegir esta" y "Cambiar". En la respuesta queda un aviso de que las opciones están en el panel.
+
+### Reglas 1.3 y 8.7
+
+**Regla.** Apoyarse en la preparación mental del usuario (1.3). Diseñar sistemas que recuerden los pasos finales tras lograr el objetivo, o idealmente automatizarlos (8.7).
+
+**Pantalla.** Panel derecho, bloque "Lo que sigue".
+
+**Problema.** Al terminar una respuesta, el usuario tenía que saber por su cuenta qué hacer después. El análisis de tareas ya dice cuál es el siguiente paso (por ejemplo, anotar el nombre de la etiqueta antes de ir al vivero, o comparar los cuidados con cómo la cuida hoy), pero la interfaz no lo usaba.
+
+**Cambio.** El panel se adelanta y propone el paso siguiente de la tarea con un botón. Al comparar opciones, ofrece preguntar en qué se diferencian dos de ellas. Al escoger una, recuerda anotar el nombre de la etiqueta y lo copia. Al identificar, ofrece pasar a sus cuidados. En los cuidados, lleva a "Preguntar ¿Por qué?", luego propone contar cómo la cuida hoy y al final fijar la respuesta. Cuando la propuesta es escribir algo, el botón solo deja la frase empezada en la caja de escritura (como "Hasta ahora la riego cada "), y el usuario la termina y decide si la envía.

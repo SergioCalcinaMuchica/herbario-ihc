@@ -8,12 +8,16 @@
     CircleCheck,
     CircleExclamationPoint,
     Droplets,
+    Copy,
     Flower2,
+    Lightbulb,
+    Pin,
     ScanLine,
     TriangleExclamationPoint
   } from '@lucide/svelte';
   import type { Candidate, KnowledgeNode } from '#lib/types';
-  import { activeNode, allNodes, app, chooseCandidate } from '#lib/store.svelte';
+  import { tick } from 'svelte';
+  import { activeNode, allNodes, app, chooseCandidate, toast, togglePin } from '#lib/store.svelte';
   import { applyCandOption, CAND_OPTIONS } from '#lib/engine/ajustes';
   import { adjust, canUndo, closeMenu, undoAdjust } from '#lib/deshacer.svelte';
   import PlantArt from './PlantArt.svelte';
@@ -75,6 +79,82 @@
   // Cambiar candidatas solo tiene sentido al escoger una planta, no al identificarla.
   const candAdjustable = $derived(node?.species !== 'Especie por identificar');
 
+  /**
+   * Lo que sigue: como el análisis de tareas dice qué hace el usuario después de cada paso,
+   * el panel se lo propone antes de que lo pida. Escribir sigue siendo del usuario:
+   * los botones solo dejan empezada la frase en la caja de escritura.
+   */
+  async function empezar(texto: string, goal?: 'cuidar') {
+    app.composer = texto;
+    if (goal) app.brief = { goal };
+    await tick();
+    const box = document.getElementById('prompt') as HTMLTextAreaElement | null;
+    box?.focus();
+    box?.setSelectionRange(texto.length, texto.length);
+  }
+
+  async function copiar(texto: string) {
+    try {
+      await navigator.clipboard.writeText(texto);
+      toast('Nombre copiado');
+    } catch {
+      toast('No se pudo copiar. Anótalo a mano.');
+    }
+  }
+
+  const sigue = $derived.by(() => {
+    if (!node || !listas) return null;
+    // Nombre común de la planta escogida, tomado de las opciones de la respuesta anterior.
+    const nombre = parent?.candidates?.find((c) => c.scientific === node.species)?.name ?? node.species;
+    if (tarea === 'elegir' && node.candidates?.length && node.candidates.length > 1) {
+      const [a, b] = node.candidates;
+      return {
+        texto: 'Si dudas entre dos, pídeme que te diga en qué se diferencian.',
+        accion: 'Comparar dos de ellas',
+        hacer: () => empezar(`¿En qué se diferencian ${a.name} y ${b.name}?`)
+      };
+    }
+    if (tarea === 'elegir' && escogida)
+      return {
+        texto: `Antes de ir al vivero, anota el nombre que debe decir la etiqueta: ${node.species}.`,
+        accion: 'Copiar el nombre',
+        icono: Copy,
+        hacer: () => copiar(node.species)
+      };
+    if (tarea === 'identificar' && node.candidates?.length)
+      return {
+        texto: 'Si ninguna se parece, cuéntame otra parte de la planta, como el tallo o las flores.',
+        accion: 'Describir otra parte',
+        hacer: () => empezar('Además, el tallo de mi planta es ')
+      };
+    if (tarea === 'identificar' && escogida)
+      return {
+        texto: 'Ahora que sabes cuál es, puedes conocer sus cuidados.',
+        accion: 'Conocer sus cuidados',
+        hacer: () => empezar(`¿Qué cuidados necesita ${nombre}?`, 'cuidar')
+      };
+    if (tarea === 'cuidar' && actual === 1)
+      return {
+        texto: 'Si no entiendes por qué un dato es así, toca «Preguntar» en ese dato y elige «¿Por qué?».',
+        accion: 'Ir a los datos de cuidado',
+        hacer: () => document.getElementById('params-title')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      };
+    if (tarea === 'cuidar' && actual === 2)
+      return {
+        texto: '¿Ya la venías cuidando? Cuéntame cómo, y lo comparo con estos cuidados.',
+        accion: 'Contar cómo la cuido',
+        hacer: () => empezar('Hasta ahora la riego cada ')
+      };
+    if (tarea === 'cuidar' && !node.pinned)
+      return {
+        texto: 'Fija esta respuesta para volver a ella cuando tengas una duda.',
+        accion: 'Fijar esta respuesta',
+        icono: Pin,
+        hacer: () => togglePin(node)
+      };
+    return null;
+  });
+
   const petLabel: Record<Candidate['pets'], string> = {
     segura: 'Segura',
     precaucion: 'Con precaución',
@@ -98,6 +178,15 @@
         {/each}
       </ol>
     </section>
+
+    {#if sigue}
+      {@const IconoSigue = sigue.icono}
+      <section class="next-step" aria-labelledby="next-title">
+        <p class="eyebrow" id="next-title"><Lightbulb size={12} /> Lo que sigue</p>
+        <p>{sigue.texto}</p>
+        <button class="btn tiny" onclick={sigue.hacer}>{#if IconoSigue}<IconoSigue size={13} />{/if} {sigue.accion}</button>
+      </section>
+    {/if}
 
     {#if node && node.candidates?.length}
       <section class="options" aria-labelledby="options-title">
