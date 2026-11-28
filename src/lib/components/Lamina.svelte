@@ -36,13 +36,12 @@
     Wind,
     X
   } from '@lucide/svelte';
-  import type { Candidate, KnowledgeNode, Term } from '#lib/types';
+  import type { KnowledgeNode, Term } from '#lib/types';
   import {
     activeNode,
     allNodes,
     app,
-    chooseCandidate,
-    discardDraft,
+        discardDraft,
     lineCount,
     openLedger,
     openNode,
@@ -56,16 +55,9 @@
     togglePin,
     toast
   } from '#lib/store.svelte';
-  import {
-    applyCandOption,
-    applyParamOption,
-    CAND_OPTIONS,
-    makeShorter,
-    makeSimpler,
-    paramOptions
-  } from '#lib/engine/ajustes';
+  import { applyParamOption, makeShorter, makeSimpler, paramOptions } from '#lib/engine/ajustes';
+  import { adjust, canUndo as canUndoFor, closeMenu, undoAdjust } from '#lib/deshacer.svelte';
   import Contexto from './Contexto.svelte';
-  import PlantArt from './PlantArt.svelte';
   import SupuestosCriticos from './SupuestosCriticos.svelte';
 
   const node = $derived(activeNode());
@@ -103,50 +95,8 @@
   // Respuesta recién actualizada: el aviso verde se muestra en el lugar del aviso de desactualizada.
   let updatedId = $state('');
 
-  // Ajustes directos sobre la ficha: cada cambio se puede deshacer, y el «Deshacer»
-  // aparece junto a la parte que cambió (`changed` dice cuál).
-  let undo = $state<{ nodeId: string; before: string } | null>(null);
-  let changed = $state('');
+  const canUndo = (key: string) => canUndoFor(node, key);
 
-  function snapshot(n: KnowledgeNode) {
-    const { esencia, params, actions, candidates, replaced, stepsDone, discarded } = n;
-    return JSON.stringify({ esencia, params, actions, candidates, replaced, stepsDone, discarded });
-  }
-
-  /** Aplica un ajuste guardando cómo estaba antes. Si el ajuste no pudo hacerse, avisa y no cambia nada. */
-  function adjust(n: KnowledgeNode, key: string, fn: () => boolean | void, failMessage = '') {
-    const before = snapshot(n);
-    if (fn() === false) {
-      if (failMessage) toast(failMessage);
-      return;
-    }
-    undo = { nodeId: n.id, before };
-    changed = key;
-  }
-
-  function undoAdjust(n: KnowledgeNode) {
-    if (!undo || undo.nodeId !== n.id) return;
-    const prev = JSON.parse(undo.before);
-    n.esencia = prev.esencia;
-    n.params = prev.params;
-    n.actions = prev.actions;
-    n.candidates = prev.candidates;
-    n.replaced = prev.replaced;
-    n.stepsDone = prev.stepsDone ?? [];
-    n.discarded = prev.discarded ?? [];
-    undo = null;
-    changed = '';
-  }
-
-  const canUndo = (key: string) => undo !== null && undo.nodeId === node?.id && changed === key;
-
-  /** Cierra el menú desplegable desde el que se eligió una opción. */
-  function closeMenu(e: Event) {
-    (e.currentTarget as HTMLElement).closest('details')?.removeAttribute('open');
-  }
-
-  // Cambiar candidatas solo tiene sentido al escoger una planta, no al identificarla.
-  const candAdjustable = $derived(node?.species !== 'Especie por identificar');
   let lastNodeId = $state('');
 
   const doors = [
@@ -209,12 +159,6 @@
     app.leftOpen = false;
     app.rightOpen = false;
   }
-
-  const petLabel: Record<Candidate['pets'], string> = {
-    segura: 'Segura',
-    precaucion: 'Con precaución',
-    toxica: 'Tóxica'
-  };
 
   const statusLabels: Record<KnowledgeNode['status'], string> = {
     lista: 'Completa',
@@ -444,47 +388,7 @@
     <SupuestosCriticos />
 
     {#if done >= 3 && node.candidates?.length}
-      <section class="candidates" aria-label="Plantas candidatas">
-        {#each node.candidates as c, i (c.id)}
-          <article class="cand">
-            <div class="cand-art"><PlantArt art={c.art} color={c.color} /></div>
-            <div class="cand-body">
-              <h3>{c.name}</h3>
-              <p class="scientific">{c.scientific}</p>
-              <p class="fit">{c.fit}</p>
-              <p class="needs">{c.needs}</p>
-              <dl class="cand-table">
-                <div><dt>Luz</dt><dd>{c.light}</dd></div>
-                <div><dt>Riego</dt><dd>{c.water}</dd></div>
-                <div><dt>Tamaño</dt><dd>{c.size}</dd></div>
-                <div><dt>Mascotas</dt><dd class="pet {c.pets}">{#if c.pets === 'segura'}<Check size={13} />{:else if c.pets === 'precaucion'}<CircleExclamationPoint size={13} />{:else}<TriangleExclamationPoint size={13} />{/if} {petLabel[c.pets]}</dd></div>
-              </dl>
-              <div class="cand-actions">
-                <button class="btn tiny" onclick={() => chooseCandidate(c)}>Elegir esta <ArrowRight size={13} /></button>
-                {#if candAdjustable}
-                  <details class="more">
-                    <summary class="btn tiny ghost more-toggle">Cambiar <ChevronDown class="chevron" size={12} /></summary>
-                    <div class="more-menu">
-                      {#each CAND_OPTIONS as o (o.id)}
-                        <button class="btn tiny ghost" onclick={(e) => { closeMenu(e); adjust(node, 'plantas', () => applyCandOption(node, i, o.id), 'No encontré otra planta que cumpla eso.'); }}>{o.label}</button>
-                      {/each}
-                    </div>
-                  </details>
-                {/if}
-              </div>
-            </div>
-          </article>
-        {/each}
-      </section>
-      {#if canUndo('plantas')}
-        <p class="adjust-done"><CircleCheck size={14} /> Cambiaste las plantas candidatas. <button class="link" onclick={() => undoAdjust(node)}>Deshacer</button></p>
-      {/if}
-      {#if node.brief?.pets === 'mascotas' || node.candidates.some((c) => c.pets !== 'segura')}
-        <p class="safety-note" role="note">
-          <TriangleExclamationPoint size={15} />
-          Orientación botánica general: si convives con mascotas que muerden hojas, confirma la toxicidad exacta con un veterinario.
-        </p>
-      {/if}
+      <p class="to-panel"><ArrowRight size={14} /> Las {node.candidates.length} opciones están en el panel de la derecha, para compararlas mientras lees.</p>
     {/if}
 
     {#if done >= 1 && node.actions.length}

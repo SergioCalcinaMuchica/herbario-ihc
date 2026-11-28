@@ -63,6 +63,7 @@
 
 @media (max-width: 1180px) {
   .invernadero { padding: 14px 18px 10px; }
+  .panel-right { width: 300px; }
 }
 
 @media (max-width: 900px) {
@@ -72,7 +73,9 @@
   .brand small { display: none; }
   .brand strong { font-size: 18px; }
   .crumbs { display: none; }
-  .layout { grid-template-columns: minmax(0, 1fr); }
+  .layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+  .panel-right { width: auto; max-height: 38vh; border-left: 0; border-top: 1px solid var(--line); }
+  .to-panel { display: none; }
   .panel-left { top: 58px; }
   .only-mobile { display: inline-grid; }
   .desktop-only { display: none !important; }

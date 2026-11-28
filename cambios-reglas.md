@@ -295,3 +295,13 @@ Reglas tomadas de `documentacion/reglas.typ` (Johnson, *Designing with the Mind 
 **Problema.** La lista de respuestas anteriores ocupaba siempre la izquierda de la pantalla, con su buscador, pestañas y resúmenes. Casi nunca se usa mientras se hace una tarea, pero competía con la respuesta y hacía que la pantalla se sintiera cargada.
 
 **Cambio.** La lista se abre como un cajón con el botón "Conversaciones" de la barra superior y se cierra al elegir una respuesta, al tocar fuera o con Esc. Al lado queda el botón "Nueva" para empezar otra conversación sin abrir el cajón.
+
+### Reglas 1.2 y 8.6
+
+**Regla.** Comprender los objetivos de los usuarios y asegurar que la información necesaria esté disponible, sea prominente y se relacione con ellos (1.2). Proveer indicadores de progreso para mostrar qué tan cerca está el usuario de completar la tarea (8.6).
+
+**Pantalla.** Pantalla de respuesta, nuevo panel derecho.
+
+**Problema.** Las plantas candidatas estaban dentro de la respuesta, entre el texto y los pasos, así que para compararlas había que bajar y se perdía de vista la explicación. Además, el usuario no veía en qué parte de su tarea estaba ni qué le faltaba.
+
+**Cambio.** El centro queda para construir el conocimiento (la respuesta, los pasos y el porqué). A la derecha, el panel "Tu tarea" muestra los pasos de la tarea elegida, sacados del análisis de tareas (por ejemplo, para escoger una planta: contar cómo es tu espacio, contar cuánto tiempo le das, comparar las opciones y escoger una), con los hechos marcados y el actual resaltado. Debajo están las opciones del paso actual, como las tres plantas candidatas con su tabla, "Elegir esta" y "Cambiar". En la respuesta queda un aviso de que las opciones están en el panel.

@@ -6,6 +6,7 @@
   import Invernadero from '#lib/components/Invernadero.svelte';
   import Libro from '#lib/components/Libro.svelte';
   import Mapa from '#lib/components/Mapa.svelte';
+  import Opciones from '#lib/components/Opciones.svelte';
   import { hydrateAppState, saveAppState, serializeAppState } from '#lib/persistence';
   import {
     activeBranch,
@@ -156,6 +157,7 @@
     <section class="center">
       <Invernadero />
     </section>
+    <Opciones />
   </main>
 </div>
 
