@@ -49,10 +49,19 @@
    ============================================================ */
 
 .only-mobile { display: none; }
-.drawer-scrim { display: none; }
+.drawer-scrim {
+  position: fixed;
+  top: 62px;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 39;
+  border: 0;
+  background: color-mix(in srgb, var(--ink) 30%, transparent);
+  backdrop-filter: blur(2px);
+}
 
 @media (max-width: 1180px) {
-  .layout { grid-template-columns: 280px minmax(0, 1fr); }
   .invernadero { padding: 14px 18px 10px; }
 }
 
@@ -64,32 +73,10 @@
   .brand strong { font-size: 18px; }
   .crumbs { display: none; }
   .layout { grid-template-columns: minmax(0, 1fr); }
-  .panel-left {
-    position: fixed;
-    top: 58px;
-    left: 0;
-    bottom: 0;
-    width: min(340px, 88vw);
-    z-index: 41;
-    transform: translateX(-105%);
-    transition: transform 200ms var(--ease);
-    box-shadow: var(--shadow-lg);
-  }
-  .panel-left.open { transform: none; }
+  .panel-left { top: 58px; }
   .only-mobile { display: inline-grid; }
   .desktop-only { display: none !important; }
-  .drawer-scrim {
-    display: block;
-    position: fixed;
-    top: 58px;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    z-index: 39;
-    border: 0;
-    background: color-mix(in srgb, var(--ink) 30%, transparent);
-    backdrop-filter: blur(2px);
-  }
+  .drawer-scrim { top: 58px; }
   .invernadero { padding: 10px 10px 8px; }
   .lamina { padding: 19px 17px 14px; border-radius: 14px; }
   .lamina-head h1 { font-size: 25px; }

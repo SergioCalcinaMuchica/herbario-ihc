@@ -283,3 +283,15 @@ Reglas tomadas de `documentacion/reglas.typ` (Johnson, *Designing with the Mind 
 **Problema.** El botón "Se aplica a: esta conversación" cambiaba de opción con cada clic, en ciclo. El usuario no veía las tres opciones juntas y tenía que tocar varias veces y adivinar cuál venía después.
 
 **Cambio.** Bajo el título "Se aplica a" se muestran las tres opciones, "Esta conversación", "Esta planta" y "Siempre", con la elegida marcada con un visto. Un clic elige directamente la que se quiere.
+
+## Rediseño según los comentarios de la profesora
+
+### Regla 8.1
+
+**Regla.** Diseñar el software de manera que pase desapercibido en el fondo y permita a los usuarios enfocarse en su tarea.
+
+**Pantalla.** Toda la interfaz.
+
+**Problema.** La lista de respuestas anteriores ocupaba siempre la izquierda de la pantalla, con su buscador, pestañas y resúmenes. Casi nunca se usa mientras se hace una tarea, pero competía con la respuesta y hacía que la pantalla se sintiera cargada.
+
+**Cambio.** La lista se abre como un cajón con el botón "Conversaciones" de la barra superior y se cierra al elegir una respuesta, al tocar fuera o con Esc. Al lado queda el botón "Nueva" para empezar otra conversación sin abrir el cajón.

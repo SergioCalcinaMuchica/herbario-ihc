@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { ChevronRight, GitBranch, Leaf, Menu, ScrollText, Search } from '@lucide/svelte';
+  import { ChevronRight, GitBranch, Leaf, MessagesSquare, Plus, ScrollText, Search } from '@lucide/svelte';
   import Buscador from '#lib/components/Buscador.svelte';
   import Herbario from '#lib/components/Herbario.svelte';
   import Invernadero from '#lib/components/Invernadero.svelte';
@@ -111,17 +111,20 @@
 
 <div class="app-shell">
   <header class="topbar">
-    <button
-      class="icon-btn only-mobile"
-      aria-label="Abrir respuestas"
-      onclick={() => (app.leftOpen = !app.leftOpen)}
-    ><Menu size={19} /></button>
     <div class="brand">
       <span class="brand-mark" aria-hidden="true"><Leaf size={19} /></span>
       <span>
         <strong>Herbario</strong>
         <small>{app.stress ? 'estrés · 200 respuestas' : 'asistente botánico'}</small>
       </span>
+    </div>
+    <div class="conv-actions">
+      <button class="btn ghost" class:on={app.leftOpen} aria-expanded={app.leftOpen} onclick={() => (app.leftOpen = !app.leftOpen)}>
+        <MessagesSquare size={15} /><span class="btn-label">Conversaciones</span>
+      </button>
+      <button class="btn ghost" onclick={newConsultation} title="Conversación nueva (tecla N)">
+        <Plus size={15} /><span class="btn-label">Nueva</span>
+      </button>
     </div>
     <nav class="crumbs" aria-label="Dónde estás">
       {#if branch}<span>{branch.name}</span>{/if}
@@ -145,7 +148,7 @@
   </header>
 
   {#if app.leftOpen}
-    <button class="drawer-scrim only-mobile" aria-label="Cerrar respuestas" onclick={() => (app.leftOpen = false)}></button>
+    <button class="drawer-scrim" aria-label="Cerrar conversaciones" onclick={() => (app.leftOpen = false)}></button>
   {/if}
 
   <main class="layout">

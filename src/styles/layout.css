@@ -10,7 +10,7 @@
 
 .layout {
   display: grid;
-  grid-template-columns: 310px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   min-height: 0;
 }
 
@@ -132,6 +132,11 @@
 .crumbs .crumb-link:hover { background: var(--panel); border-color: var(--line); color: var(--ink); }
 .crumbs .sep { display: grid; place-items: center; color: var(--line-strong); }
 .crumbs .sep svg { width: 13px; height: 13px; }
+
+.conv-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+.conv-actions .btn { min-height: 36px; padding: 6px 10px; color: var(--ink-soft); }
+.conv-actions .btn svg { color: var(--moss); }
+.conv-actions .btn.on { background: var(--panel); border-color: var(--line); color: var(--ink); }
 
 .top-actions {
   display: flex;

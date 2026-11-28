@@ -8,10 +8,22 @@
   min-height: 0;
   overflow: hidden;
   border-right: 1px solid var(--line);
+  /* Regla 8.1: el historial no ocupa la pantalla; se abre como un cajón desde «Conversaciones». */
+  position: fixed;
+  top: 62px;
+  left: 0;
+  bottom: 0;
+  width: min(340px, 88vw);
+  z-index: 41;
+  transform: translateX(-105%);
+  transition: transform 200ms var(--ease);
+  box-shadow: var(--shadow-lg);
   background:
     linear-gradient(180deg, color-mix(in srgb, var(--panel) 94%, transparent), color-mix(in srgb, var(--panel-2) 90%, transparent)),
     var(--panel);
 }
+
+.panel-left.open { transform: none; }
 
 .panel-head {
   display: flex;
