@@ -137,7 +137,6 @@
   .empty-badge svg { width: 30px; height: 30px; }
   .lamina::after { display: none; }
   .essence-text { font-size: 18px; }
-  .essence-text::first-letter { font-size: 2.6em; }
   .ledger-filters { flex-direction: column; }
   .tree-tools { padding: 8px 9px; gap: 6px; }
   .tree-tools input { flex-basis: 100%; }
