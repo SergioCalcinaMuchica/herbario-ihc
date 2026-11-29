@@ -393,3 +393,13 @@ Reglas tomadas de `documentacion/reglas.typ` (Johnson, *Designing with the Mind 
 **Problema.** La primera letra de la respuesta era una capital grande en rojo. Era decorativa, pero era lo que más llamaba la atención de toda la pantalla y competía con los avisos que sí importan.
 
 **Cambio.** Se quitó la letra capital. La respuesta sigue en letra más grande que el resto, así que se reconoce como lo principal.
+
+### Regla 2.8 (recuadros)
+
+**Regla.** No usar cuadros de agrupación o líneas divisorias innecesarias si el espaciado es suficiente.
+
+**Pantalla.** Respuesta.
+
+**Problema.** Casi todo tenía su propio recuadro: la fecha, el aviso de que las opciones están en el panel y cada sección desplegable, que además tenía un borde de color distinto (verde, ámbar, morado o rojo) sin significar nada. Cuando todo tiene borde, nada resalta.
+
+**Cambio.** La fecha y el aviso del panel quedan como texto simple. Las secciones desplegables ("Qué vigilar", "Con qué se confunde" y otras) quedan como títulos con su flecha, separados por espacio, sin caja ni color. Solo conservan recuadro los datos de cuidado, que se pueden tocar.

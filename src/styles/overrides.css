@@ -442,3 +442,28 @@
   .tree-actions .tree-example .btn-label { display: inline; }
   .tree-actions .tree-example { width: auto; min-width: 0; padding: 0 9px; }
 }
+
+/* ============================================================
+   Regla 2.8: menos recuadros en la respuesta. Las secciones
+   desplegables y el aviso del panel se separan con espacio.
+   ============================================================ */
+.sections { gap: 2px; margin-top: 22px; }
+.section,
+.section:nth-child(n) {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
+}
+.section:hover { box-shadow: none; }
+.section summary { justify-content: flex-start; min-height: 0; padding: 8px 0; }
+.section summary:hover,
+.section[open] summary { background: transparent; border-bottom: 0; }
+.section summary:hover .section-title { color: var(--moss-dark); }
+.section .section-cue { margin-left: auto; }
+.section .chevron { color: var(--moss); }
+.section .body { padding: 0 0 10px; }
+.section ul.body { padding-left: 20px; }
+
+.to-panel { padding: 0; border: 0; border-radius: 0; color: var(--muted); }
+.lamina-head .meta > span:not(.status) { padding: 0; border: 0; background: none; font-size: 12.5px; color: var(--muted); }
