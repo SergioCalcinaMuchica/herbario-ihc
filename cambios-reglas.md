@@ -473,3 +473,11 @@ Reglas tomadas de `documentacion/reglas.typ` (Johnson, *Designing with the Mind 
 **Problema.** Mientras el usuario comparaba las opciones, "Lo que sigue" le proponía "Comparar dos de ellas". Las tarjetas lado a lado ya son la comparación, así que el botón repetía lo que estaba haciendo y competía con "Escoger esta" y "Me interesa".
 
 **Cambio.** En la respuesta de opciones ya no aparece "Lo que sigue". Vuelve a aparecer después de escoger una planta, para recordar el nombre de la etiqueta.
+
+### Arreglo: corregir una suposición en el panel
+
+**Pantalla.** Panel derecho, "Asumí … que no me dijiste", al pulsar "Corregir".
+
+**Problema.** El campo y los botones "Guardar" y "Cancelar" iban en una sola fila, y en el ancho del panel "Cancelar" se salía del recuadro.
+
+**Cambio.** El campo ocupa toda la fila y los botones van debajo, dentro del recuadro.

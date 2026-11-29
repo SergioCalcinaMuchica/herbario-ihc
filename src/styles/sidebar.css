@@ -401,3 +401,7 @@
 .short-text strong { font-size: 13.5px; }
 .short-text span { font-size: 11.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .shortlist h2 svg { color: var(--moss); }
+
+/* Al corregir una suposición en el panel, el campo ocupa toda la fila y los botones van debajo. */
+.panel-right .assumptions-bar .bar-edit { flex-wrap: wrap; }
+.panel-right .assumptions-bar .bar-edit input { flex: 1 1 100%; }
