@@ -139,16 +139,16 @@
       </div>
     {/if}
 
-    {#if !mismatch && (fork || children.length)}
-      <div class="fork-note" role="status">
+    <!-- Regla 5.5: el aviso solo aparece cuando importa, al empezar a escribir, y en una línea discreta. -->
+    {#if !mismatch && (fork || (children.length && app.composer.trim()))}
+      <p class="fork-note" role="status">
+        <GitFork size={13} />
         {#if fork}
-          <strong><GitFork size={14} /> Conversación nueva desde «{fork.title}»</strong>
-          <span>La respuesta original no cambia.</span>
+          Esto abre una conversación nueva desde «{fork.title}». La respuesta original no cambia.
         {:else}
-          <strong><GitFork size={14} /> Estás en una respuesta anterior.</strong>
-          <span>Lo que generes abre una conversación nueva.</span>
+          Estás en una respuesta anterior: lo que generes abre una conversación nueva.
         {/if}
-      </div>
+      </p>
     {/if}
 
     <label class="composer-label" for="prompt"><PenLine size={13} /> Escribe aquí tu pregunta</label>

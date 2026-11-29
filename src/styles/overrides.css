@@ -467,3 +467,17 @@
 
 .to-panel { padding: 0; border: 0; border-radius: 0; color: var(--muted); }
 .lamina-head .meta > span:not(.status) { padding: 0; border: 0; background: none; font-size: 12.5px; color: var(--muted); }
+
+/* Aviso de respuesta anterior: una línea discreta sobre la caja de escritura. */
+.fork-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 12.5px;
+  color: var(--plum);
+}
+.fork-note svg { flex: none; }

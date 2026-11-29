@@ -403,3 +403,13 @@ Reglas tomadas de `documentacion/reglas.typ` (Johnson, *Designing with the Mind 
 **Problema.** Casi todo tenía su propio recuadro: la fecha, el aviso de que las opciones están en el panel y cada sección desplegable, que además tenía un borde de color distinto (verde, ámbar, morado o rojo) sin significar nada. Cuando todo tiene borde, nada resalta.
 
 **Cambio.** La fecha y el aviso del panel quedan como texto simple. Las secciones desplegables ("Qué vigilar", "Con qué se confunde" y otras) quedan como títulos con su flecha, separados por espacio, sin caja ni color. Solo conservan recuadro los datos de cuidado, que se pueden tocar.
+
+### Regla 5.5
+
+**Regla.** Usar los métodos fuertes para llamar la atención solo con cautela y para mensajes importantes.
+
+**Pantalla.** Caja de escritura, al ver una respuesta anterior.
+
+**Problema.** El aviso rosado "Estás en una respuesta anterior. Lo que generes abre una conversación nueva." estaba siempre encima de la caja de escritura, con borde, fondo de color y dos líneas, aunque el usuario solo estuviera leyendo. Llamaba la atención todo el tiempo y el usuario aprendía a ignorarlo.
+
+**Cambio.** El aviso aparece solo cuando el usuario empieza a escribir, que es cuando le sirve, y en una sola línea discreta, sin caja.
