@@ -463,3 +463,13 @@ Reglas tomadas de `documentacion/reglas.typ` (Johnson, *Designing with the Mind 
 **Problema.** El análisis de tareas tiene la subtarea "Quedarse con 2 o 3 opciones finales" (1.4.4), pero la interfaz no dejaba guardar las plantas que gustaban. Si el usuario cambiaba una opción o un dato, las anteriores se perdían.
 
 **Cambio.** Cada tarjeta tiene "Me interesa". Las plantas marcadas pasan a "Tu lista corta" en el panel, hasta tres, y se quedan ahí aunque cambien las opciones. Desde la lista se puede escoger una o quitarla. "Lo que sigue" propone comparar las dos primeras de la lista.
+
+### Regla 7.13 (comparar dos)
+
+**Regla.** No poner llamadas a la acción que compitan entre sí en una sola página.
+
+**Pantalla.** Panel derecho, "Lo que sigue", en la respuesta de opciones.
+
+**Problema.** Mientras el usuario comparaba las opciones, "Lo que sigue" le proponía "Comparar dos de ellas". Las tarjetas lado a lado ya son la comparación, así que el botón repetía lo que estaba haciendo y competía con "Escoger esta" y "Me interesa".
+
+**Cambio.** En la respuesta de opciones ya no aparece "Lo que sigue". Vuelve a aparecer después de escoger una planta, para recordar el nombre de la etiqueta.

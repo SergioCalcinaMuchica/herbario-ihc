@@ -94,15 +94,7 @@
 
   const sigue = $derived.by(() => {
     if (!node || !listas) return null;
-    if (tarea === 'elegir' && node.candidates?.length && node.candidates.length > 1) {
-      const lista = node.shortlist ?? [];
-      const [a, b] = lista.length >= 2 ? lista : node.candidates;
-      return {
-        texto: 'Si dudas entre dos, pídeme que te diga en qué se diferencian.',
-        accion: 'Comparar dos de ellas',
-        hacer: () => empezar(`¿En qué se diferencian ${a.name} y ${b.name}?`)
-      };
-    }
+    // Al comparar opciones no se sugiere nada: las tarjetas lado a lado ya son la comparación.
     if (tarea === 'elegir' && escogida)
       return {
         texto: `Antes de ir al vivero, anota el nombre que debe decir la etiqueta: ${node.species}.`,
