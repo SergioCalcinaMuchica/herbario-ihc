@@ -228,14 +228,6 @@
   color: var(--ink);
   letter-spacing: -0.006em;
 }
-.essence-text::first-letter {
-  float: left;
-  margin: 4px 8px 0 0;
-  font-size: 3.1em;
-  line-height: 0.78;
-  font-weight: 600;
-  color: var(--moss);
-}
 
 .term-wrap { position: relative; display: inline; }
 .term {

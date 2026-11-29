@@ -383,3 +383,13 @@ Reglas tomadas de `documentacion/reglas.typ` (Johnson, *Designing with the Mind 
 **Problema.** El mensaje del usuario estaba en una caja grande con ícono, etiqueta y borde. Ocupaba casi lo mismo que la respuesta, aunque el usuario ya sabe lo que escribió.
 
 **Cambio.** El mensaje queda en una sola línea en gris bajo el título: "Preguntaste: …", sin caja ni ícono.
+
+### Regla 5.4 (letra capital)
+
+**Regla.** Usar color, grosor o formas distintivas solo para lo que debe resaltar.
+
+**Pantalla.** Respuesta, primer párrafo.
+
+**Problema.** La primera letra de la respuesta era una capital grande en rojo. Era decorativa, pero era lo que más llamaba la atención de toda la pantalla y competía con los avisos que sí importan.
+
+**Cambio.** Se quitó la letra capital. La respuesta sigue en letra más grande que el resto, así que se reconoce como lo principal.
