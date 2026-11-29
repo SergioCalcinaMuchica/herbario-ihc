@@ -29,6 +29,28 @@ function applyGenerated(node: KnowledgeNode, content: Generated) {
   touch(node);
 }
 
+/**
+ * «Lo que sé de ti»: el usuario cambia un dato y las opciones se rehacen en la misma respuesta,
+ * sin volver a escribir. La frase del propósito en su mensaje también se actualiza.
+ */
+export function updateBrief(node: KnowledgeNode, change: Partial<Brief>) {
+  const branch = branchOf(node);
+  if (!branch) return;
+  node.brief = { ...node.brief, ...change };
+  if (change.purpose) {
+    const frases: Record<string, string> = {
+      decorar: "Quiero una planta para decorar mi casa.",
+      regalar: "Quiero una planta para regalar.",
+      cocinar: "Quiero una planta para cocinar o hacer té.",
+    };
+    const old = Object.values(frases).find((f) => node.prompt.includes(f));
+    if (old) node.prompt = node.prompt.replace(old, frases[change.purpose]);
+  }
+  applyGenerated(node, buildContent(node.prompt, branch, node.brief));
+  node.discarded = [];
+  toast("Actualicé las opciones con tu cambio");
+}
+
 export function regenerate(node: KnowledgeNode) {
   const branch = branchOf(node);
   if (!branch) return;

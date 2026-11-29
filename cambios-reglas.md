@@ -431,3 +431,35 @@ Reglas tomadas de `documentacion/reglas.typ` (Johnson, *Designing with the Mind 
 **Problema.** La respuesta tenía una lista "Qué hacer" con pasos sobre cómo usar la pantalla ("Compara a la derecha…", "Escoge la que mejor encaje…"), que repetían los pasos del panel derecho y no enseñaban nada de plantas. El criterio que usó la IA estaba escondido en un desplegable, "Cómo escogí estas tres".
 
 **Cambio.** En la respuesta de opciones ya no está "Qué hacer". En su lugar, "Lo que tuve en cuenta" muestra cada dato que dio el usuario y por qué importa al escoger (por ejemplo, "No le llega el sol. Con poca luz solo algunas plantas crecen bien. Las que piden sol se ponen pálidas y estiradas."). Así el usuario aprende el criterio, que le sirve la próxima vez, y no solo el resultado. "Qué hacer" se mantiene en "Cómo reconocer" y en los cuidados, donde sus pasos son acciones reales.
+
+## Panel derecho como el proceso del usuario
+
+### Regla 2.5 (opciones en el centro)
+
+**Regla.** Presentar la información compleja con estructuras simétricas, como tablas.
+
+**Pantalla.** Respuesta "Tres opciones para escoger".
+
+**Problema.** En el panel derecho las tres plantas quedaban una debajo de otra. Para comparar la luz de la primera con la de la tercera había que bajar y recordar.
+
+**Cambio.** Las opciones vuelven al centro, lado a lado, con las filas Luz, Riego, Tamaño y Mascotas a la misma altura. Comparar es parte de construir el conocimiento, así que va en el centro. Debajo siguen las plantas descartadas y el aviso de mascotas.
+
+### Regla 7.9
+
+**Regla.** No requerir que las personas recuerden el estado del sistema o lo que ya han hecho.
+
+**Pantalla.** Panel derecho, "Lo que sé de ti".
+
+**Problema.** Los datos que dio el usuario (para qué, sol y mascotas) solo se veían en la caja de escritura antes de generar. Después desaparecían, y para cambiar uno había que volver a escribir todo el pedido.
+
+**Cambio.** El panel muestra siempre esos datos con sus respuestas posibles, y la elegida resaltada. Al tocar otra, las opciones del centro, "Lo que tuve en cuenta" y las descartadas se actualizan en la misma respuesta, sin escribir de nuevo.
+
+### Regla 8.3
+
+**Regla.** Utilizar ayudas de memoria externas que indiquen lo que el usuario ya hizo y permitirle marcar objetos para rastrear su progreso.
+
+**Pantalla.** Tarjetas de las opciones y panel derecho, "Tu lista corta".
+
+**Problema.** El análisis de tareas tiene la subtarea "Quedarse con 2 o 3 opciones finales" (1.4.4), pero la interfaz no dejaba guardar las plantas que gustaban. Si el usuario cambiaba una opción o un dato, las anteriores se perdían.
+
+**Cambio.** Cada tarjeta tiene "Me interesa". Las plantas marcadas pasan a "Tu lista corta" en el panel, hasta tres, y se quedan ahí aunque cambien las opciones. Desde la lista se puede escoger una o quitarla. "Lo que sigue" propone comparar las dos primeras de la lista.

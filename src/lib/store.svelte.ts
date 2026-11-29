@@ -50,6 +50,7 @@ export {
   recalc,
   reformulate,
   regenerate,
+  updateBrief,
   resume,
   send,
 } from "./store/generation";

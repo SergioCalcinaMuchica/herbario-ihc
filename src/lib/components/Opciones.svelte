@@ -1,25 +1,11 @@
 <script lang="ts">
-  // Panel derecho: el centro de la pantalla construye el conocimiento, y aquí van
-  // los pasos de la tarea (sacados del análisis de tareas) y las opciones del paso actual.
-  import {
-    ArrowRight,
-    Check,
-    ChevronDown,
-    CircleCheck,
-    CircleExclamationPoint,
-    Droplets,
-    Copy,
-    Flower2,
-    Lightbulb,
-    Pin,
-    ScanLine,
-    TriangleExclamationPoint
-  } from '@lucide/svelte';
-  import type { Candidate, KnowledgeNode } from '#lib/types';
+  // Panel derecho: el centro construye el conocimiento (la respuesta y las opciones para comparar),
+  // y aquí va el proceso del usuario: los pasos de la tarea, lo que dijo, su lista corta y lo que sigue.
+  import { Check, Copy, Droplets, Flower2, Heart, Lightbulb, Pin, ScanLine, X } from '@lucide/svelte';
   import { tick } from 'svelte';
-  import { activeNode, allNodes, app, chooseCandidate, toast, togglePin, unconfirmed } from '#lib/store.svelte';
-  import { applyCandOption, CAND_OPTIONS } from '#lib/engine/ajustes';
-  import { adjust, canUndo, closeMenu, undoAdjust } from '#lib/deshacer.svelte';
+  import { activeNode, allNodes, app, chooseCandidate, toast, togglePin, unconfirmed, updateBrief } from '#lib/store.svelte';
+  import { purposeOf } from '#lib/engine/context';
+  import { toggleLista } from '#lib/listaCorta';
   import PlantArt from './PlantArt.svelte';
   import SupuestosCriticos from './SupuestosCriticos.svelte';
 
@@ -82,8 +68,6 @@
 
   const generating = $derived(node?.status === 'generando');
   const listas = $derived(!!node && (node.done ?? 0) >= 3 && !generating);
-  // Cambiar candidatas solo tiene sentido al escoger una planta, no al identificarla.
-  const candAdjustable = $derived(node?.species !== 'Especie por identificar');
 
   /**
    * Lo que sigue: como el análisis de tareas dice qué hace el usuario después de cada paso,
@@ -111,7 +95,8 @@
   const sigue = $derived.by(() => {
     if (!node || !listas) return null;
     if (tarea === 'elegir' && node.candidates?.length && node.candidates.length > 1) {
-      const [a, b] = node.candidates;
+      const lista = node.shortlist ?? [];
+      const [a, b] = lista.length >= 2 ? lista : node.candidates;
       return {
         texto: 'Si dudas entre dos, pídeme que te diga en qué se diferencian.',
         accion: 'Comparar dos de ellas',
@@ -153,11 +138,63 @@
     return null;
   });
 
-  const petLabel: Record<Candidate['pets'], string> = {
-    segura: 'Segura',
-    precaucion: 'Con precaución',
-    toxica: 'Tóxica'
-  };
+  /** Se pueden cambiar los datos en la respuesta de opciones para escoger. */
+  const datosEditables = $derived(tarea === 'elegir' && !!node?.candidates?.length && listas);
+
+  const filasDatos = $derived.by(() => {
+    if (!node) return [];
+    const b = node.brief ?? {};
+    const purpose = b.purpose || purposeOf(node.prompt.toLowerCase(), b);
+    const filas: { campo: 'purpose' | 'light' | 'pets' | 'flowers'; titulo: string; actual: string; opciones: { valor: string; texto: string }[] }[] = [
+      {
+        campo: 'purpose',
+        titulo: 'Para qué',
+        actual: purpose,
+        opciones: [
+          { valor: 'decorar', texto: 'Decorar' },
+          { valor: 'regalar', texto: 'Regalar' },
+          { valor: 'cocinar', texto: 'Cocinar' }
+        ]
+      }
+    ];
+    if (purpose === 'regalar')
+      filas.push({
+        campo: 'flowers',
+        titulo: 'Flores',
+        actual: b.flowers ?? '',
+        opciones: [
+          { valor: 'si', texto: 'Con flores' },
+          { valor: 'no', texto: 'Solo hojas' }
+        ]
+      });
+    else
+      filas.push(
+        {
+          campo: 'light',
+          titulo: 'Sol directo',
+          actual: b.light ?? '',
+          opciones: [
+            { valor: 'sol', texto: 'Varias horas' },
+            { valor: 'indirecta', texto: 'Un rato' },
+            { valor: 'poca', texto: 'No le llega' }
+          ]
+        },
+        {
+          campo: 'pets',
+          titulo: 'Gatos o perros',
+          actual: b.pets ?? '',
+          opciones: [
+            { valor: 'mascotas', texto: 'Sí' },
+            { valor: 'sin_mascotas', texto: 'No' }
+          ]
+        }
+      );
+    return filas;
+  });
+
+  /** La lista corta vive en la respuesta de opciones; desde «Cómo reconocer» se sigue viendo la de su respuesta anterior. */
+  const listaNode = $derived(node?.candidates?.length && tarea === 'elegir' ? node : node?.reconocer ? parent : undefined);
+  const listaVisible = $derived(tarea === 'elegir' && !!listaNode && listas);
 </script>
 
 {#if tarea || supuestos}
@@ -179,79 +216,55 @@
     {/if}
 
 
+
+    {#if datosEditables && node}
+      <!-- «Lo que sé de ti»: los datos quedan a la vista y se cambian con un toque (regla 7.9). -->
+      <section class="my-data" aria-labelledby="data-title">
+        <h2 id="data-title">Lo que sé de ti</h2>
+        <p class="panel-hint">Toca otra respuesta y cambio las opciones.</p>
+        {#each filasDatos as fila (fila.campo)}
+          <div class="data-row" role="group" aria-label={fila.titulo}>
+            <span class="data-label">{fila.titulo}</span>
+            <div class="data-options">
+              {#each fila.opciones as o (o.valor)}
+                <button
+                  class="data-option"
+                  class:on={fila.actual === o.valor}
+                  aria-pressed={fila.actual === o.valor}
+                  onclick={() => fila.actual !== o.valor && updateBrief(node, { [fila.campo]: o.valor })}
+                >{o.texto}</button>
+              {/each}
+            </div>
+          </div>
+        {/each}
+      </section>
+    {/if}
+
     <!-- Lo que la IA supuso: lo decide el usuario, por eso va aquí y no en medio de la respuesta. -->
     <SupuestosCriticos />
 
-    {#if node && node.candidates?.length}
-      <section class="options" aria-labelledby="options-title">
-        <h2 id="options-title">{tarea === 'identificar' ? 'Plantas posibles' : 'Opciones para comparar'}</h2>
-        {#if !listas}
-          <p class="options-wait">Las opciones aparecen cuando termine la respuesta.</p>
+    {#if listaVisible && listaNode}
+      <!-- «Tu lista corta»: subtarea 1.4.4, quedarse con 2 o 3 opciones finales. -->
+      <section class="shortlist" aria-labelledby="short-title">
+        <h2 id="short-title"><Heart size={16} /> Tu lista corta</h2>
+        {#if !(listaNode.shortlist ?? []).length}
+          <p class="panel-hint">Marca «Me interesa» en las plantas que te gusten. Quedan aquí aunque cambies las opciones.</p>
         {:else}
-          <div class="cand-list">
-            {#each node.candidates as c, i (c.id)}
-              <article class="cand side" class:changed={canUndo(node, 'plantas')}>
-                <div class="cand-top">
-                  <div class="cand-art"><PlantArt art={c.art} color={c.color} /></div>
-                  <div>
-                    <h3>{c.name}</h3>
-                    <p class="scientific">{c.scientific}</p>
-                  </div>
+          <ul>
+            {#each listaNode.shortlist ?? [] as c (c.name)}
+              <li>
+                <div class="short-art"><PlantArt art={c.art} color={c.color} /></div>
+                <div class="short-text">
+                  <strong>{c.name}</strong>
+                  <span>Luz {c.light.toLowerCase()} · riego {c.water.toLowerCase()}</span>
                 </div>
-                {#if c.reasons?.length}
-                  <ul class="reasons">
-                    {#each c.reasons as r (r.text)}
-                      <li class:warn={!r.ok}>{#if r.ok}<Check size={14} />{:else}<CircleExclamationPoint size={14} />{/if} {r.text}</li>
-                    {/each}
-                  </ul>
-                  <p class="needs">{c.needs}</p>
-                {:else}
-                  <p class="fit">{c.fit}</p>
+                {#if node?.id === listaNode.id}
+                  <button class="btn tiny" onclick={() => chooseCandidate(c)}>Escoger</button>
                 {/if}
-                {#if c.surprise}
-                  <p class="surprise"><Lightbulb size={14} /> <span><strong>Quizá no lo sabías.</strong> {c.surprise}</span></p>
-                {/if}
-                <dl class="cand-table">
-                  <div><dt>Luz</dt><dd>{c.light}</dd></div>
-                  <div><dt>Riego</dt><dd>{c.water}</dd></div>
-                  <div><dt>Tamaño</dt><dd>{c.size}</dd></div>
-                  <div><dt>Mascotas</dt><dd class="pet {c.pets}">{#if c.pets === 'segura'}<Check size={13} />{:else if c.pets === 'precaucion'}<CircleExclamationPoint size={13} />{:else}<TriangleExclamationPoint size={13} />{/if} {petLabel[c.pets]}</dd></div>
-                </dl>
-                <div class="cand-actions">
-                  <button class="btn tiny" onclick={() => chooseCandidate(c)}>{tarea === 'identificar' ? 'Es esta' : 'Escoger esta'} <ArrowRight size={13} /></button>
-                  {#if candAdjustable}
-                    <details class="more">
-                      <summary class="btn tiny ghost more-toggle">Cambiar <ChevronDown class="chevron" size={12} /></summary>
-                      <div class="more-menu">
-                        {#each CAND_OPTIONS as o (o.id)}
-                          <button class="btn tiny ghost" onclick={(e) => { closeMenu(e); adjust(node, 'plantas', () => applyCandOption(node, i, o.id), 'No encontré otra planta que cumpla eso.'); }}>{o.label}</button>
-                        {/each}
-                      </div>
-                    </details>
-                  {/if}
-                </div>
-              </article>
+                <button class="icon-btn mini" aria-label="Quitar {c.name} de tu lista" onclick={() => toggleLista(listaNode, c)}><X size={13} /></button>
+              </li>
             {/each}
-          </div>
-          {#if node.descartes?.length}
-            <details class="descartes">
-              <summary>Descarté {node.descartes.length} plantas que quizá conocías <ChevronDown class="chevron" size={13} /></summary>
-              <ul>
-                {#each node.descartes as d (d.name)}
-                  <li><strong>{d.name}.</strong> {d.why}</li>
-                {/each}
-              </ul>
-            </details>
-          {/if}
-          {#if canUndo(node, 'plantas')}
-            <p class="adjust-done"><CircleCheck size={14} /> Cambiaste las opciones. <button class="link" onclick={() => undoAdjust(node)}>Deshacer</button></p>
-          {/if}
-          {#if node.brief?.pets === 'mascotas' || node.candidates.some((c) => c.pets !== 'segura')}
-            <p class="safety-note" role="note">
-              <TriangleExclamationPoint size={15} />
-              Si convives con mascotas que muerden hojas, confirma con un veterinario si la planta es tóxica.
-            </p>
-          {/if}
+          </ul>
         {/if}
       </section>
     {/if}

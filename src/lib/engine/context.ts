@@ -20,7 +20,9 @@ export function isSelection(input: string, brief: Brief = {}): boolean {
 }
 
 function wantsPets(t: string, brief: Brief = {}): boolean {
-  return brief.pets === "mascotas" || /gato|perro|mascota|niñ|toxic/.test(t);
+  // Lo que el usuario respondió (o cambió en «Lo que sé de ti») manda sobre las palabras del mensaje.
+  if (brief.pets) return brief.pets === "mascotas";
+  return /gato|perro|mascota|niñ|toxic/.test(t);
 }
 
 /** Para qué quiere la planta: lo que respondió o, si no, lo que se lee en su mensaje. */
@@ -43,9 +45,9 @@ function lightLevel(light: string): number {
 
 /** Cuánta luz tiene el lugar del usuario, si lo dijo. */
 function userLight(t: string, brief: Brief): number | null {
-  if (brief.light === "sol" || /sol directo|solead|terraza/.test(t)) return 3;
-  if (brief.light === "indirecta") return 2;
-  if (brief.light === "poca" || /poca luz|sin sol|sombra|ventana norte/.test(t)) return 1;
+  if (brief.light) return brief.light === "sol" ? 3 : brief.light === "indirecta" ? 2 : 1;
+  if (/sol directo|solead|terraza/.test(t)) return 3;
+  if (/poca luz|sin sol|sombra|ventana norte/.test(t)) return 1;
   return null;
 }
 
@@ -135,7 +137,7 @@ export function selectionSet(t: string, brief: Brief = {}): SelectionSet {
 }
 
 function pickSet(t: string, brief: Brief, purpose: string): SelectionSet {
-  const sun = brief.light === "sol" || /\bsol\b|solead|terraza|balc[oó]n/.test(t);
+  const sun = brief.light ? brief.light === "sol" : /\bsol\b|solead|terraza|balc[oó]n/.test(t);
   const pets = wantsPets(t, brief);
 
   if (purpose === "cocinar") {

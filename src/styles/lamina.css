@@ -782,3 +782,9 @@
 .criterios ul { margin: 0; padding-left: 18px; display: grid; gap: 7px; }
 .criterios li { font-size: 15px; line-height: 1.5; color: var(--ink-soft); }
 .criterios li strong { color: var(--ink); }
+
+/* «Me interesa» ocupa toda la fila bajo «Escoger esta» y «Cambiar». */
+.cand-actions .interest { grid-column: 1 / -1; justify-content: center; }
+.cand-actions .interest.on { color: var(--moss-dark); background: var(--moss-soft); }
+.cand.changed { border-color: var(--olive); }
+.candidates .reasons li { font-size: 12.5px; }

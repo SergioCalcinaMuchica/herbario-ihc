@@ -108,6 +108,8 @@ export interface KnowledgeNode {
   candidates?: Candidate[];
   /** Plantas que la IA descartó al escoger, con su motivo. */
   descartes?: Descarte[];
+  /** «Tu lista corta»: plantas que el usuario marcó con «Me interesa». */
+  shortlist?: Candidate[];
   /** «Lo que tuve en cuenta»: cada dato del usuario y por qué importa al escoger. */
   criterios?: Criterio[];
   /** Respuesta de «Escoger esta»: cómo reconocer la planta escogida (subtarea 1.5). */

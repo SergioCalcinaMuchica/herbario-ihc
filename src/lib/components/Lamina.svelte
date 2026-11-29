@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Candidatas from './Candidatas.svelte';
   import {
     ArrowDownToLine,
     ArrowRight,
@@ -407,7 +408,7 @@
     {/if}
 
     {#if done >= 3 && node.candidates?.length}
-      <p class="to-panel"><ArrowRight size={14} /> Las {node.candidates.length} opciones están en el panel de la derecha, para compararlas mientras lees.</p>
+      <Candidatas {node} />
     {/if}
 
     {#if done >= 1 && node.actions.length}

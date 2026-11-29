@@ -363,3 +363,41 @@
 .panel-right .assumptions-bar .bar-text strong { font-size: 12px; }
 .panel-right .assumptions-bar .why { font-size: 11.5px; }
 .panel-right .assumptions-bar .bar-actions { grid-column: 2; justify-content: flex-start; }
+
+/* ---------- Lo que sé de ti ---------- */
+.my-data,
+.shortlist { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+.panel-right h2 + .panel-hint { margin-top: 4px; }
+.panel-hint { font-size: 12.5px; line-height: 1.4; color: var(--muted); }
+.data-row { display: grid; gap: 5px; margin-top: 12px; }
+.data-label { font-size: 12px; font-weight: 600; color: var(--ink-soft); }
+.data-options { display: flex; flex-wrap: wrap; gap: 5px; }
+.data-option {
+  padding: 5px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 99px;
+  background: var(--panel);
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  transition: background 140ms var(--ease), border-color 140ms var(--ease);
+}
+.data-option:hover { border-color: var(--olive); }
+.data-option.on { border-color: var(--olive); background: var(--olive-soft); color: var(--olive-dark); font-weight: 600; }
+
+/* ---------- Tu lista corta ---------- */
+.shortlist ul { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.shortlist li {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+}
+.short-art { width: 40px; height: 40px; overflow: hidden; border-radius: 8px; background: var(--paper); }
+.short-text { min-width: 0; display: grid; }
+.short-text strong { font-size: 13.5px; }
+.short-text span { font-size: 11.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shortlist h2 svg { color: var(--moss); }
