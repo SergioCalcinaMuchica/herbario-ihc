@@ -77,6 +77,12 @@ export interface Candidate {
   surprise?: string;
 }
 
+/** Un dato que dio el usuario y por qué importa al escoger una planta. */
+export interface Criterio {
+  dato: string;
+  porque: string;
+}
+
 /** Planta que la IA descartó al escoger, con su motivo. */
 export interface Descarte {
   name: string;
@@ -102,6 +108,8 @@ export interface KnowledgeNode {
   candidates?: Candidate[];
   /** Plantas que la IA descartó al escoger, con su motivo. */
   descartes?: Descarte[];
+  /** «Lo que tuve en cuenta»: cada dato del usuario y por qué importa al escoger. */
+  criterios?: Criterio[];
   /** Respuesta de «Escoger esta»: cómo reconocer la planta escogida (subtarea 1.5). */
   reconocer?: { name: string; scientific: string };
   brief?: Brief;

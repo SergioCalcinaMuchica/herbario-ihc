@@ -18,6 +18,7 @@ function applyGenerated(node: KnowledgeNode, content: Generated) {
   node.sections = content.sections;
   node.candidates = content.candidates;
   node.descartes = content.descartes;
+  node.criterios = content.criterios;
   node.milestones = content.milestones;
   node.species = content.species || node.species;
   node.cards = mergeGenerated(node.cards, content.cards);
@@ -362,6 +363,7 @@ export function send(
     cards: mergeGenerated(pre, content.cards),
     candidates: content.candidates,
     descartes: content.descartes,
+    criterios: content.criterios,
     brief: { ...brief },
     status: "generando",
     milestones: content.milestones,

@@ -421,3 +421,13 @@ Reglas tomadas de `documentacion/reglas.typ` (Johnson, *Designing with the Mind 
 **Problema.** Al terminar las preguntas, el aviso decía "Genera cuando quieras; lo que no hayas marcado aparecerá como suposición editable.", que suena a instrucción técnica (6.6). En el panel, "Lo que sigue" aparecía antes que las opciones, aunque el siguiente paso viene después de compararlas (7.6). En el Historial, el menú "Más" de cada suposición se abría hacia la izquierda y se salía de la ventana, tapando el contenido que el usuario estaba viendo (2.11).
 
 **Cambio.** El aviso dice "Cuando quieras, pulsa Generar. Si algo no me lo contaste, te diré qué supuse y lo podrás cambiar." "Lo que sigue" queda al final del panel, después de las opciones. El menú "Más" de las notas se abre hacia la derecha y queda dentro de la ventana.
+
+### Regla 1.2 (lo que tuve en cuenta)
+
+**Regla.** Comprender los objetivos del usuario y asegurar que la información necesaria esté disponible y se relacione con ellos.
+
+**Pantalla.** Respuesta "Tres opciones para escoger".
+
+**Problema.** La respuesta tenía una lista "Qué hacer" con pasos sobre cómo usar la pantalla ("Compara a la derecha…", "Escoge la que mejor encaje…"), que repetían los pasos del panel derecho y no enseñaban nada de plantas. El criterio que usó la IA estaba escondido en un desplegable, "Cómo escogí estas tres".
+
+**Cambio.** En la respuesta de opciones ya no está "Qué hacer". En su lugar, "Lo que tuve en cuenta" muestra cada dato que dio el usuario y por qué importa al escoger (por ejemplo, "No le llega el sol. Con poca luz solo algunas plantas crecen bien. Las que piden sol se ponen pálidas y estiradas."). Así el usuario aprende el criterio, que le sirve la próxima vez, y no solo el resultado. "Qué hacer" se mantiene en "Cómo reconocer" y en los cuidados, donde sus pasos son acciones reales.

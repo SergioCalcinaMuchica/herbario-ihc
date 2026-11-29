@@ -395,6 +395,17 @@
     {/if}
 
 
+    {#if done >= 1 && node.criterios?.length}
+      <section class="criterios" aria-labelledby="criterios-title">
+        <h2 id="criterios-title">Lo que tuve en cuenta</h2>
+        <ul>
+          {#each node.criterios as c (c.dato)}
+            <li><strong>{c.dato}.</strong> {c.porque}</li>
+          {/each}
+        </ul>
+      </section>
+    {/if}
+
     {#if done >= 3 && node.candidates?.length}
       <p class="to-panel"><ArrowRight size={14} /> Las {node.candidates.length} opciones están en el panel de la derecha, para compararlas mientras lees.</p>
     {/if}

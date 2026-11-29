@@ -1,6 +1,7 @@
-import type { Branch, Brief, Candidate, Card, Descarte, Term } from "../types";
+import type { Branch, Brief, Candidate, Card, Criterio, Descarte, Term } from "../types";
 import { card, POR_QUE, VIGILAR } from "../data/factory";
 import {
+  criteriaFor,
   detectSpecies,
   isSelection,
   selectionConstraints,
@@ -19,6 +20,7 @@ export interface Generated {
   milestones: string[];
   candidates?: Candidate[];
   descartes?: Descarte[];
+  criterios?: Criterio[];
   /** Título de la respuesta cuando la tarea lo define. */
   title?: string;
 }
@@ -76,13 +78,12 @@ export function buildContent(
       species: "Selección",
       esencia: set.blurb,
       terms: [],
-      actions: [
-        "Compara a la derecha la luz, el riego y el tamaño de cada una",
-        "Lee por qué encaja o no cada una con lo que me contaste",
-        "Escoge la que mejor encaje y te digo cómo reconocerla en el vivero",
-      ],
+      // Sin «Qué hacer»: los pasos de la tarea ya están en el panel derecho.
+      // En su lugar, el centro explica el criterio con «Lo que tuve en cuenta».
+      actions: [],
       params: [],
-      sections: [{ title: "Cómo escogí estas tres", body: set.why }],
+      sections: [],
+      criterios: criteriaFor(t, brief),
       descartes: set.descartes,
       cards: [
         ...cons

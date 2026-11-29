@@ -1,4 +1,4 @@
-import type { Branch, Brief, Candidate, Card, Descarte } from "../types";
+import type { Branch, Brief, Candidate, Card, Criterio, Descarte } from "../types";
 import { detectBrief } from "../brief";
 import { FLOWERS, HERBS, LOW_LIGHT, SAFE, SAFE_SUN, SUN } from "../data/candidates";
 import { SORPRESAS } from "../data/reconocer";
@@ -87,6 +87,45 @@ function explain(list: Candidate[], t: string, brief: Brief, purpose: string): C
     if (surprise) surprised = true;
     return { ...c, reasons, surprise };
   });
+}
+
+/**
+ * «Lo que tuve en cuenta»: cada dato que dio el usuario y por qué importa al escoger.
+ * Así aprende el criterio y no solo el resultado.
+ */
+export function criteriaFor(t: string, brief: Brief = {}): Criterio[] {
+  const purpose = purposeOf(t, brief);
+  const out: Criterio[] = [];
+  if (purpose === "decorar")
+    out.push({ dato: "Para decorar", porque: "Busqué plantas de hojas vistosas que viven bien dentro de casa." });
+  if (purpose === "regalar")
+    out.push({ dato: "Para regalar", porque: "Como no conoces la casa de quien la recibe, busqué plantas fáciles que aguantan olvidos." });
+  if (purpose === "cocinar")
+    out.push({ dato: "Para cocinar", porque: "Busqué hierbas que se usan en la cocina y que se cosechan cortando las puntas." });
+  if (purpose === "regalar") {
+    if (brief.flowers === "si")
+      out.push({ dato: "Con flores", porque: "Las plantas con flor piden más luz y atención, así que escogí las que florecen bien dentro de casa." });
+    if (brief.flowers === "no")
+      out.push({ dato: "Solo hojas", porque: "Las plantas de hojas se mantienen bonitas todo el año y son más fáciles de cuidar." });
+  } else {
+    const light = userLight(t, brief);
+    if (light === 1)
+      out.push({
+        dato: "No le llega el sol",
+        porque: purpose === "cocinar"
+          ? "Las hierbas necesitan sol. En un lugar sin sol crecen débiles y con poco sabor."
+          : "Con poca luz solo algunas plantas crecen bien. Las que piden sol se ponen pálidas y estiradas.",
+      });
+    if (light === 2)
+      out.push({ dato: "Le llega sol un rato", porque: "Con luz suave crecen bien las plantas de interior. Las que piden sol fuerte se estiran buscando luz." });
+    if (light === 3)
+      out.push({ dato: "Le llega sol directo", porque: "El sol directo quema las hojas de las plantas de sombra, así que escogí plantas que lo aguantan." });
+  }
+  if (wantsPets(t, brief))
+    out.push({ dato: "Hay gatos o perros", porque: "Descarté las plantas que les hacen daño si muerden sus hojas." });
+  else if (brief.pets === "sin_mascotas")
+    out.push({ dato: "No hay mascotas", porque: "Pude incluir plantas que serían peligrosas para un gato o un perro." });
+  return out;
 }
 
 export function selectionSet(t: string, brief: Brief = {}): SelectionSet {

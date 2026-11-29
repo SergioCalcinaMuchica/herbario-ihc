@@ -767,3 +767,18 @@
 /* Tu mensaje: una línea discreta, sin caja (regla 2.8). */
 .ask-line { margin-top: 10px; font-size: 13.5px; line-height: 1.5; color: var(--muted); }
 .ask-line span { font-weight: 600; color: var(--ink-soft); }
+
+/* «Lo que tuve en cuenta»: el criterio de la IA al escoger, para que el usuario lo aprenda. */
+.criterios { margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--line); }
+.criterios h2 {
+  margin: 0 0 8px;
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.criterios ul { margin: 0; padding-left: 18px; display: grid; gap: 7px; }
+.criterios li { font-size: 15px; line-height: 1.5; color: var(--ink-soft); }
+.criterios li strong { color: var(--ink); }
