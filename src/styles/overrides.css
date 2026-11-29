@@ -481,3 +481,6 @@
   color: var(--plum);
 }
 .fork-note svg { flex: none; }
+
+/* En las notas del Historial, el botón «Más» está a la izquierda: su menú se abre hacia la derecha para no salirse de la ventana. */
+.card .more-menu { left: 0; right: auto; min-width: 200px; }

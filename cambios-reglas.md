@@ -413,3 +413,11 @@ Reglas tomadas de `documentacion/reglas.typ` (Johnson, *Designing with the Mind 
 **Problema.** El aviso rosado "Estás en una respuesta anterior. Lo que generes abre una conversación nueva." estaba siempre encima de la caja de escritura, con borde, fondo de color y dos líneas, aunque el usuario solo estuviera leyendo. Llamaba la atención todo el tiempo y el usuario aprendía a ignorarlo.
 
 **Cambio.** El aviso aparece solo cuando el usuario empieza a escribir, que es cuando le sirve, y en una sola línea discreta, sin caja.
+
+### Detalles del panel, las preguntas y el Historial (reglas 6.6, 7.6 y 2.11)
+
+**Pantalla.** Preguntas de la caja de escritura, panel derecho y Historial.
+
+**Problema.** Al terminar las preguntas, el aviso decía "Genera cuando quieras; lo que no hayas marcado aparecerá como suposición editable.", que suena a instrucción técnica (6.6). En el panel, "Lo que sigue" aparecía antes que las opciones, aunque el siguiente paso viene después de compararlas (7.6). En el Historial, el menú "Más" de cada suposición se abría hacia la izquierda y se salía de la ventana, tapando el contenido que el usuario estaba viendo (2.11).
+
+**Cambio.** El aviso dice "Cuando quieras, pulsa Generar. Si algo no me lo contaste, te diré qué supuse y lo podrás cambiar." "Lo que sigue" queda al final del panel, después de las opciones. El menú "Más" de las notas se abre hacia la derecha y queda dentro de la ventana.

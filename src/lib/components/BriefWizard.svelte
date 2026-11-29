@@ -184,7 +184,7 @@
         <span class="brief-done-icon" aria-hidden="true"><Check size={15} /></span>
         <div>
           <strong>Con esto puedo responder.</strong>
-          <p>Genera cuando quieras; lo que no hayas marcado aparecerá como suposición editable.</p>
+          <p>Cuando quieras, pulsa Generar. Si algo no me lo contaste, te diré qué supuse y lo podrás cambiar.</p>
         </div>
       </div>
     {/if}

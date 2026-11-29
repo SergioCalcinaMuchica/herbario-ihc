@@ -178,14 +178,6 @@
     </section>
     {/if}
 
-    {#if sigue}
-      {@const IconoSigue = sigue.icono}
-      <section class="next-step" aria-labelledby="next-title">
-        <p class="eyebrow" id="next-title"><Lightbulb size={12} /> Lo que sigue</p>
-        <p>{sigue.texto}</p>
-        <button class="btn tiny" onclick={sigue.hacer}>{#if IconoSigue}<IconoSigue size={13} />{/if} {sigue.accion}</button>
-      </section>
-    {/if}
 
     <!-- Lo que la IA supuso: lo decide el usuario, por eso va aquí y no en medio de la respuesta. -->
     <SupuestosCriticos />
@@ -261,6 +253,15 @@
             </p>
           {/if}
         {/if}
+      </section>
+    {/if}
+
+    {#if sigue}
+      {@const IconoSigue = sigue.icono}
+      <section class="next-step" aria-labelledby="next-title">
+        <p class="eyebrow" id="next-title"><Lightbulb size={12} /> Lo que sigue</p>
+        <p>{sigue.texto}</p>
+        <button class="btn tiny" onclick={sigue.hacer}>{#if IconoSigue}<IconoSigue size={13} />{/if} {sigue.accion}</button>
       </section>
     {/if}
   </aside>
