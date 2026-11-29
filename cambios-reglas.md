@@ -353,3 +353,13 @@ Reglas tomadas de `documentacion/reglas.typ` (Johnson, *Designing with the Mind 
 **Problema.** La franja amarilla "Asumí 2 cosas que no me dijiste", con su borde punteado y tres botones, estaba en medio de la lectura, entre la respuesta y los pasos, y cortaba el texto.
 
 **Cambio.** La franja pasa al panel derecho, debajo de "Lo que sigue", con el texto arriba y los botones "Confirmar" y "Corregir" debajo. Es algo que el usuario decide, como las opciones, y el centro queda para la respuesta. Si la respuesta no tiene una tarea conocida pero sí suposiciones, el panel aparece solo con ellas.
+
+### Regla 8.8
+
+**Regla.** No obligar al usuario a pensar detenidamente en la herramienta en lugar de su tarea principal.
+
+**Pantalla.** Final de la respuesta.
+
+**Problema.** Debajo de cada respuesta estaban el bloque "Contexto de esta respuesta" y los enlaces "Ver las tres voces", "Editar mi pregunta" y "Restaurar términos". Hablan de cómo funciona la herramienta y no de la planta, y alargaban la respuesta.
+
+**Cambio.** El bloque de contexto se quitó de la respuesta; esa información sigue en el Historial de la barra superior. "Editar mi pregunta" y "Restaurar palabras difíciles" pasan a un menú "Más" en el encabezado de la respuesta.

@@ -21,6 +21,7 @@
     LoaderCircle,
     MessagesSquare,
     PawPrint,
+    Pencil,
     Pin,
     RefreshCw,
     Ruler,
@@ -58,7 +59,6 @@
   } from '#lib/store.svelte';
   import { applyParamOption, makeShorter, makeSimpler, paramOptions } from '#lib/engine/ajustes';
   import { adjust, canUndo as canUndoFor, closeMenu, undoAdjust } from '#lib/deshacer.svelte';
-  import Contexto from './Contexto.svelte';
 
   const node = $derived(activeNode());
   const parentNode = $derived(
@@ -310,6 +310,15 @@
           <button class="btn ghost" onclick={() => regenerate(node)}><RefreshCw size={15} /> Otra versión</button>
         {/if}
         <button class="btn ghost" onclick={download}><Download size={15} /> Descargar</button>
+        <details class="more head-more">
+          <summary class="btn ghost more-toggle">Más <ChevronDown class="chevron" size={13} /></summary>
+          <div class="more-menu">
+            <button class="btn tiny ghost" onclick={(e) => { closeMenu(e); reformulate(node); }}><Pencil size={13} /> Editar mi pregunta</button>
+            {#if Object.keys(node.replaced).length}
+              <button class="btn tiny ghost" onclick={(e) => { closeMenu(e); restoreTerms(node); }}><Undo2 size={13} /> Restaurar palabras difíciles</button>
+            {/if}
+          </div>
+        </details>
       </div>
     </header>
 
@@ -499,16 +508,5 @@
       </section>
     {/if}
 
-    <Contexto {node} />
-
-    <footer class="provenance">
-      <div class="prov-actions">
-        <button class="link" onclick={() => openLedger('lamina')}><MessagesSquare size={13} /> Ver las tres voces</button>
-        <button class="link" onclick={() => reformulate(node)}><RefreshCw size={13} /> Editar mi pregunta</button>
-        {#if Object.keys(node.replaced).length}
-          <button class="link" onclick={() => restoreTerms(node)}><Undo2 size={13} /> Restaurar términos</button>
-        {/if}
-      </div>
-    </footer>
   </article>
 {/if}
