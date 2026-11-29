@@ -788,3 +788,17 @@
 .cand-actions .interest.on { color: var(--moss-dark); background: var(--moss-soft); }
 .cand.changed { border-color: var(--olive); }
 .candidates .reasons li { font-size: 12.5px; }
+
+/* Identificar: la opción que más coincide con lo que contó el usuario. */
+.probable {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 4px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: var(--olive-soft);
+  color: var(--olive-dark);
+  font-size: 11.5px;
+  font-weight: 600;
+}

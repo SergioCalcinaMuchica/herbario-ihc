@@ -312,7 +312,8 @@ export function suggestAssumptions(
     });
   }
   // Al escoger una planta todavía no hay maceta, así que no se supone nada de ella.
-  if (!isSelection(t, brief) && !brief.drainage && !/dren|orificio|agujero/.test(t)) {
+  // Al identificar tampoco importa la maceta.
+  if (!isSelection(t, brief) && brief.goal !== "identificar" && !brief.drainage && !/dren|orificio|agujero/.test(t)) {
     out.push({ id: "drenaje", text: "La maceta tiene orificio de drenaje" });
   }
   if (/amarill|mancha/.test(t) && !/semana|día|dias|mes/.test(t)) {
@@ -367,7 +368,7 @@ export function briefSummary(brief: Brief | undefined): string[] {
   const goal = (
     {
       elegir: "Escoger una planta",
-      identificar: "Identificar",
+      identificar: "Identificar una planta",
       diagnosticar: "Diagnosticar",
       cuidar: "Cuidar",
     } as Record<string, string>
@@ -424,7 +425,15 @@ export function briefSummary(brief: Brief | undefined): string[] {
   const flowers = (
     { si: "Con flores", no: "Solo hojas" } as Record<string, string>
   )[brief.flowers ?? ""];
-  [goal, purpose, flowers, light, water, drain, pets, space, since, recent].forEach(
+  const label = ({ si: "Con etiqueta", no: "Sin etiqueta" } as Record<string, string>)[brief.label ?? ""];
+  const leaf = (
+    { agujeros: "Hojas con agujeros", gruesas: "Hojas gruesas", largas: "Hojas largas", corazon: "Hojas de corazón" } as Record<string, string>
+  )[brief.leaf ?? ""];
+  const growth = (
+    { cuelga: "Cuelga o trepa", derecha: "Sale derecha", roseta: "Forma una rosa" } as Record<string, string>
+  )[brief.growth ?? ""];
+  const bloom = ({ si: "Con flores", no: "Sin flores" } as Record<string, string>)[brief.bloom ?? ""];
+  [goal, purpose, flowers, label, leaf, growth, bloom, light, water, drain, pets, space, since, recent].forEach(
     (v) => v && out.push(v),
   );
   return out;

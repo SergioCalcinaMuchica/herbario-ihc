@@ -110,9 +110,9 @@
     },
     {
       title: 'Identificar una planta',
-      text: 'Cuéntame cómo son sus hojas y su color.',
+      text: 'Te pregunto por su etiqueta y cómo son sus hojas.',
       goal: 'identificar' as const,
-      prompt: 'Quiero saber qué planta tengo. Sus hojas son grandes, verdes y con agujeros.'
+      prompt: ''
     },
     {
       title: 'Conocer sus cuidados',
@@ -431,7 +431,7 @@
     {#if done >= 2 && node.reconocer}
       <section class="next-task" aria-label="Siguiente tarea">
         <div>
-          <strong>Cuando la tengas en casa</strong>
+          <strong>{node.brief?.goal === 'identificar' ? 'Ahora que sabes cuál es' : 'Cuando la tengas en casa'}</strong>
           <span>Aprende qué luz, riego y tierra necesita, y por qué.</span>
         </div>
         <button class="btn" onclick={() => careFor(node)}><Droplets size={15} /> Conocer sus cuidados</button>
@@ -440,7 +440,7 @@
 
     {#if done >= 2 && node.params.length}
       <section class="params-block" aria-labelledby="params-title">
-        <h2 id="params-title">Datos de cuidado</h2>
+        <h2 id="params-title">{node.reconocer && node.brief?.goal === 'identificar' ? 'Sus rasgos' : 'Datos de cuidado'}</h2>
         <div class="params">
           {#each node.params as p, i (p.label)}
             {@const ParamIcon = paramIcon(p.label)}

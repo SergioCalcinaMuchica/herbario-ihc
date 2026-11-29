@@ -5,6 +5,7 @@
     applySymptom,
     detectBrief,
     inferGoal,
+    LABEL_TEXT,
     PURPOSE_TEXT,
     questionsFor,
     type BriefGoal,
@@ -24,10 +25,12 @@
     goal: (app.brief.goal || inferGoal(app.composer) || '') as Brief['goal']
   });
   const questions = $derived(questionsFor(app.composer, app.brief));
+  // Como máximo tres preguntas; al identificar son cuatro, porque la primera es la etiqueta.
+  const maxPreguntas = $derived(displayBrief.goal === 'identificar' ? 4 : 3);
   const remaining = $derived(
-    asked.length >= 3
+    asked.length >= maxPreguntas
       ? []
-      : questions.filter((q) => !asked.includes(q.id)).slice(0, 3 - asked.length)
+      : questions.filter((q) => !asked.includes(q.id)).slice(0, maxPreguntas - asked.length)
   );
   const current = $derived(remaining[0]);
   const skippedVisible = $derived(skipped.slice(0, 2));
@@ -69,6 +72,16 @@
       app.composer = applySymptom(app.composer, value);
     } else if (question.target === 'goal') {
       app.brief.goal = value as BriefGoal;
+    } else if (question.target === 'label') {
+      // Con etiqueta, la frase queda abierta para que el usuario escriba lo que dice.
+      app.brief.label = value as Brief['label'];
+      app.composer = LABEL_TEXT[value];
+      if (value === 'si')
+        setTimeout(() => {
+          const box = document.getElementById('prompt') as HTMLTextAreaElement | null;
+          box?.focus();
+          box?.setSelectionRange(app.composer.length, app.composer.length);
+        });
     } else if (question.target === 'purpose') {
       // La respuesta se vuelve la primera frase del mensaje, y el usuario la puede editar.
       app.brief.purpose = value as Brief['purpose'];

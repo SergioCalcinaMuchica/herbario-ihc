@@ -20,7 +20,7 @@
     streamingNode,
     suggestAssumptions
   } from '#lib/store.svelte';
-  import { detectBrief, questionsFor } from '#lib/brief';
+  import { detectBrief, LABEL_TEXT, questionsFor } from '#lib/brief';
   import BriefWizard from './BriefWizard.svelte';
 
   let briefOpen = $state(false);
@@ -116,7 +116,8 @@
   let lastGoal = '';
   $effect(() => {
     const goal = app.activeNodeId ? '' : app.brief.goal ?? '';
-    if (goal && goal !== lastGoal && goal === 'elegir' && !app.composer.trim()) briefOpen = true;
+    const vacia = !app.composer.trim() || app.composer === LABEL_TEXT.no;
+    if (goal && goal !== lastGoal && (goal === 'elegir' || goal === 'identificar') && vacia) briefOpen = true;
     lastGoal = goal;
   });
 </script>

@@ -8,6 +8,7 @@ import {
   selectionSet,
 } from "./context";
 import { careFor, careOrGeneric, careParams } from "./cuidados";
+import { confirmContent, identifyContent } from "./identificar";
 
 export interface Generated {
   species: string;
@@ -21,6 +22,8 @@ export interface Generated {
   candidates?: Candidate[];
   descartes?: Descarte[];
   criterios?: Criterio[];
+  /** «Es una …» o «Cómo reconocer …»: la planta ya decidida. */
+  reconocer?: { name: string; scientific: string };
   /** Título de la respuesta cuando la tarea lo define. */
   title?: string;
 }
@@ -107,222 +110,49 @@ export function buildContent(
   }
 
   if (identify) {
-    const holes = /agujero|cortes|perforad|rasgad/.test(t);
-    const fleshy = /carnosa|gruesa|suculent/.test(t);
-    const sword = /espada|cinta|alargada/.test(t);
-    const trailing = /colgante|trepadora|enredadera/.test(t);
-    const rosette = /roseta/.test(t);
-    const candidates: Candidate[] = holes
-      ? [
-          {
-            id: "id-monstera",
-            name: "Monstera deliciosa",
-            scientific: "Monstera deliciosa",
-            art: "stems",
-            color: "#3f6b3a",
-            fit: "Hojas grandes con agujeros y cortes que llegan hasta el borde.",
-            needs: "Mucha luz sin sol directo y un palo para trepar.",
-            light: "Mucha, sin sol directo",
-            water: "Cada 7–10 días",
-            size: "1–2 m",
-            difficulty: 1,
-            pets: "toxica",
-          },
-          {
-            id: "id-adansonii",
-            name: "Monstera adansonii",
-            scientific: "Monstera adansonii",
-            art: "trailing",
-            color: "#4f7a3f",
-            fit: "Hojas más pequeñas, con agujeros ovalados que no llegan al borde.",
-            needs: "Luz indirecta; crece colgando o trepando.",
-            light: "Indirecta",
-            water: "Cada 7 días",
-            size: "Colgante",
-            difficulty: 1,
-            pets: "toxica",
-          },
-          {
-            id: "id-selloum",
-            name: "Filodendro selloum",
-            scientific: "Thaumatophyllum bipinnatifidum",
-            art: "upright",
-            color: "#4a6b3c",
-            fit: "Hojas muy recortadas en dedos, pero sin agujeros en el centro.",
-            needs: "Mucha luz y espacio, porque crece hacia los lados.",
-            light: "Mucha, sin sol fuerte",
-            water: "Cada 7 días",
-            size: "1–1,5 m",
-            difficulty: 1,
-            pets: "toxica",
-          },
-        ]
-      : fleshy || rosette
-      ? [
-          {
-            id: "id-echeveria",
-            name: "Echeveria / Graptopetalum",
-            scientific: "Crassulaceae",
-            art: "rosette",
-            color: "#6b8e6b",
-            fit: "Hojas gruesas en forma de rosa, cubiertas de un polvo blanco.",
-            needs: "Mucho brillo y riego muy espaciado.",
-            light: "Sol suave / muy luminoso",
-            water: "Cada 2–3 semanas",
-            size: "10–25 cm",
-            difficulty: 1,
-            pets: "segura",
-          },
-          {
-            id: "id-jade",
-            name: "Árbol de jade",
-            scientific: "Crassula ovata",
-            art: "stems",
-            color: "#5f7d52",
-            fit: "Hojas carnosas opuestas sobre tallo engrosado.",
-            needs: "Sustrato mineral; no tolera encharcamiento.",
-            light: "Sol directo / indirecta alta",
-            water: "Cada 2 semanas",
-            size: "30–80 cm",
-            difficulty: 1,
-            pets: "toxica",
-          },
-        ]
-      : sword
-        ? [
-            {
-              id: "id-sansevieria",
-              name: "Sansevieria (Lengua de suegra)",
-              scientific: "Dracaena trifasciata",
-              art: "upright",
-              color: "#4a6b48",
-              fit: "Hojas rígidas verticales en forma de espada.",
-              needs: "Resiste poca luz; riega solo al secar por completo.",
-              light: "Poca a indirecta",
-              water: "Cada 2–3 semanas",
-              size: "40–90 cm",
-              difficulty: 1,
-              pets: "toxica",
-            },
-            {
-              id: "id-cinta",
-              name: "Cinta (Malamadre)",
-              scientific: "Chlorophytum comosum",
-              art: "trailing",
-              color: "#6d8c54",
-              fit: "Hojas arqueadas y flexibles, a menudo variegadas.",
-              needs: "Luz indirecta y algo más de humedad que sansevieria.",
-              light: "Indirecta",
-              water: "Semanal",
-              size: "25–45 cm",
-              difficulty: 1,
-              pets: "segura",
-            },
-          ]
-        : [
-            {
-              id: "id-potos",
-              name: "Potos",
-              scientific: "Epipremnum aureum",
-              art: "trailing",
-              color: "#5b8248",
-              fit: trailing
-                ? "Tallos colgantes con hojas acorazonadas y nudos marcados."
-                : "Hojas medianas en forma de corazón con pecíolo largo.",
-              needs: "Luz indirecta; tolera sombra parcial.",
-              light: "Indirecta / poca",
-              water: "Cada 7–10 días",
-              size: "Colgante",
-              difficulty: 1,
-              pets: "toxica",
-            },
-            {
-              id: "id-filodendro",
-              name: "Filodendro corazón",
-              scientific: "Philodendron hederaceum",
-              art: "trailing",
-              color: "#4d7042",
-              fit: "Hoja más fina y mate; cada hoja nueva sale de una vaina seca.",
-              needs: "Sustrato aireado y luz media.",
-              light: "Indirecta",
-              water: "Cada 7–10 días",
-              size: "Colgante / tutor",
-              difficulty: 1,
-              pets: "toxica",
-            },
-          ];
-
-    const leaves = holes
-      ? "Grandes con agujeros"
-      : fleshy
-        ? "Gruesas"
-        : sword
-          ? "Largas y rígidas"
-          : trailing
-            ? "En forma de corazón"
-            : "Medianas";
-    const growth = holes
-      ? "Trepadora"
-      : trailing
-        ? "Colgante o trepadora"
-        : rosette
-          ? "En forma de rosa"
-          : "Derecha";
+    const r = identifyContent(t, brief);
+    if ("confirmada" in r && r.confirmada) {
+      const c = confirmContent(r.confirmada);
+      return {
+        ...c,
+        terms: [],
+        cards: [card("hecho", `La etiqueta dice ${r.confirmada.scientific}`, { scope: "hilo", source: "usuario" })],
+        milestones: ["Nombre", "Qué hacer", "Rasgos"],
+      };
+    }
+    if ("sinNombre" in r) {
+      return {
+        title: "No reconozco ese nombre",
+        species: "Especie por identificar",
+        esencia: `No reconozco «${r.sinNombre}». Puede ser un nombre de otro lugar o estar incompleto. Cuéntame cómo son sus hojas y te muestro las plantas posibles.`,
+        terms: [],
+        actions: [],
+        params: [],
+        sections: [],
+        cards: [],
+        milestones: ["Etiqueta"],
+      };
+    }
+    const id = r as Exclude<typeof r, { confirmada: unknown } | { sinNombre: unknown }>;
     return {
-      title: holes ? "¿Es una monstera?" : "¿Qué planta es?",
+      title: "¿Qué planta es?",
       species: "Especie por identificar",
-      esencia: holes
-        ? "Por las hojas grandes con agujeros, lo más probable es que sea una monstera. Para estar seguro, mira si los cortes llegan hasta el borde de la hoja."
-        : "Por lo que describes, puede ser una de estas plantas. Para distinguirlas, mira cómo nacen las hojas, qué tan gruesas son y cómo crece el tallo.",
+      esencia: id.esencia,
       terms: [],
-      actions: holes
-        ? [
-            "Mira si los cortes de la hoja llegan hasta el borde",
-            "Busca raíces que salgan del tallo, por encima de la tierra",
-            "Elige a la derecha la que coincida y te digo cómo cuidarla",
-          ]
-        : [
-            "Mira si las hojas nacen todas desde el centro o a lo largo de un tallo",
-            "Toca una hoja: si es gruesa y dura, guarda agua; si es fina, se seca rápido",
-            "Elige a la derecha la que coincida y te digo cómo cuidarla",
-          ],
-      params: [
-        { label: "Hojas", value: leaves },
-        { label: "Forma de crecer", value: growth },
-        {
-          label: "Luz donde está",
-          value:
-            brief.light === "sol"
-              ? "Sol directo"
-              : brief.light === "poca"
-                ? "Poca luz"
-                : "Indirecta",
-        },
+      actions: [
+        "Pon tu planta al lado y compara sus hojas con las de cada opción",
+        "Fíjate en el borde de la hoja y en el tallo, que es donde más se diferencian",
       ],
-      sections: [
-        {
-          title: "Cómo distinguirlas",
-          body: holes
-            ? "La monstera deliciosa tiene hojas grandes y cortes que llegan hasta el borde. La adansonii tiene hojas más pequeñas y agujeros que no llegan al borde. El filodendro selloum tiene la hoja recortada en dedos, pero sin agujeros en el centro."
-            : fleshy || rosette
-              ? "En el árbol de jade las hojas salen de a pares a lo largo de un tallo. En la echeveria salen todas desde el centro, como los pétalos de una rosa."
-              : sword
-                ? "La sansevieria tiene hojas duras y derechas. La cinta tiene hojas blandas que se curvan y le salen plantitas nuevas que cuelgan."
-                : "El potos tiene hojas más gruesas y brillantes. El filodendro tiene hojas más finas, y cada hoja nueva sale de una vaina seca.",
-        },
-      ],
-      cards: [
-        card("hecho", holes ? "Hojas grandes, verdes y con agujeros" : "Describiste cómo son sus hojas", {
-          scope: "hilo",
-          source: "usuario",
-        }),
-        card("supuesto", "Es una planta de interior y no tiene flores ahora", {
-          confidence: "media",
-          detail: "Si tiene flores o espinas, las plantas posibles cambian.",
-        }),
-      ],
+      params: [],
+      sections: [{ title: "Cómo distinguirlas", body: id.distinguir }],
+      cards: id.faltaFlores
+        ? [card("supuesto", "Tu planta no tiene flores ahora", {
+            confidence: "media",
+            detail: "Si tiene flores, las plantas posibles cambian.",
+          })]
+        : [],
       milestones: ["Hojas", "Descarte", "Posibles plantas"],
-      candidates,
+      candidates: id.candidates,
     };
   }
 

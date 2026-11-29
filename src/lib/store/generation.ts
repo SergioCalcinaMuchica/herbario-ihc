@@ -6,6 +6,7 @@ import { mergeGenerated, promptSpecies, titleFor } from "../engine/context";
 import { buildContent, type Generated } from "../engine/generator";
 import { careFor, careParams } from "../engine/cuidados";
 import { RECONOCER } from "../data/reconocer";
+import { confirmContent, plantaPorId, type PlantaId } from "../engine/identificar";
 import { app, setGenTimer, stopGeneration, stopTimer, streamingNode, toast } from "./state.svelte";
 import { activeBranch, activeNode, branchOf, openNode, switchSession } from "./queries";
 import { touch } from "./cards";
@@ -19,6 +20,7 @@ function applyGenerated(node: KnowledgeNode, content: Generated) {
   node.candidates = content.candidates;
   node.descartes = content.descartes;
   node.criterios = content.criterios;
+  node.reconocer = content.reconocer;
   node.milestones = content.milestones;
   node.species = content.species || node.species;
   node.cards = mergeGenerated(node.cards, content.cards);
@@ -188,12 +190,57 @@ function recognize(parent: KnowledgeNode, c: Candidate) {
   startStreaming(branch.nodes[branch.nodes.length - 1]);
 }
 
+/** «Es esta» al identificar: la respuesta «Es una …» con el nombre decidido (subtarea 3.4). */
+function confirmIdentity(parent: KnowledgeNode, p: PlantaId) {
+  let branch = app.session.branches.find((b) => b.species === p.scientific);
+  if (!branch) {
+    app.session.branches.push({ id: uid("b"), name: p.name, species: p.scientific, closed: false, nodes: [] });
+    branch = app.session.branches[app.session.branches.length - 1];
+  }
+  branch.closed = false;
+  const otras = (parent.candidates ?? [])
+    .map((c) => plantaPorId(c.id))
+    .filter((o): o is PlantaId => !!o && o.id !== p.id);
+  const c = confirmContent(p, otras);
+  const n = node({
+    id: uid("n"),
+    branchId: branch.id,
+    parentId: parent.id,
+    title: c.title,
+    species: c.species,
+    prompt: `Creo que es ${p.una}. ¿Cómo lo confirmo?`,
+    esencia: c.esencia,
+    actions: c.actions,
+    params: c.params,
+    sections: c.sections,
+    cards: [],
+    reconocer: c.reconocer,
+    brief: { ...parent.brief, goal: "identificar" },
+    pinned: true,
+    status: "generando",
+    milestones: ["Nombre", "Qué hacer", "Rasgos"],
+    done: 0,
+    date: new Date().toISOString().slice(0, 10),
+    generatedAt: new Date().toISOString().slice(0, 16).replace("T", " "),
+  });
+  branch.nodes.push(n);
+  app.activeNodeId = n.id;
+  app.leftOpen = false;
+  app.rightOpen = false;
+  startStreaming(branch.nodes[branch.nodes.length - 1]);
+}
+
 export function chooseCandidate(c: Candidate) {
   const parent = activeNode();
   // Al escoger una planta (tarea 1), primero se aprende a reconocerla en el vivero.
   // Al identificar (tarea 3), la candidata ya es su planta y se pasa a sus cuidados.
   if (parent && parent.species !== "Especie por identificar") {
     recognize(parent, c);
+    return;
+  }
+  const planta = plantaPorId(c.id);
+  if (parent && planta) {
+    confirmIdentity(parent, planta);
     return;
   }
   const constraints =
@@ -386,6 +433,8 @@ export function send(
     candidates: content.candidates,
     descartes: content.descartes,
     criterios: content.criterios,
+    reconocer: content.reconocer,
+    pinned: !!content.reconocer,
     brief: { ...brief },
     status: "generando",
     milestones: content.milestones,

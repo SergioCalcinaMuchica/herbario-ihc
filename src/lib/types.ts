@@ -18,6 +18,14 @@ export interface Brief {
   purpose?: 'decorar' | 'regalar' | 'cocinar' | '';
   /** Si la planta para regalar debe tener flores (subtarea 1.1.2.2). */
   flowers?: 'si' | 'no' | '';
+  /** Identificar: si tiene etiqueta con su nombre (subtarea 3.2.1). */
+  label?: 'si' | 'no' | '';
+  /** Identificar: cómo son sus hojas (3.1.1). */
+  leaf?: 'agujeros' | 'gruesas' | 'largas' | 'corazon' | '';
+  /** Identificar: cómo crece (3.1.5). */
+  growth?: 'cuelga' | 'derecha' | 'roseta' | '';
+  /** Identificar: si tiene flores ahora (3.1.3). */
+  bloom?: 'si' | 'no' | '';
   light?: 'poca' | 'indirecta' | 'sol' | '';
   water?: 'bajo' | 'medio' | 'alto' | '';
   drainage?: 'si' | 'no' | 'no_se' | '';
@@ -75,6 +83,10 @@ export interface Candidate {
   reasons?: { ok: boolean; text: string }[];
   /** Dato que rompe una suposición común («Quizá no lo sabías»). */
   surprise?: string;
+  /** Identificar: rasgos para comparar con la planta real, fila por fila. */
+  rasgos?: { hojas: string; borde: string; tallo: string; forma: string };
+  /** Identificar: la que más coincide con lo que contó el usuario. */
+  probable?: boolean;
 }
 
 /** Un dato que dio el usuario y por qué importa al escoger una planta. */

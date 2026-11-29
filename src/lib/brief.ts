@@ -301,6 +301,73 @@ const FLOWERS_Q: BriefQuestion = {
   detail: 'Si quieres flores, te muestro plantas con flor.'
 };
 
+// Preguntas de «Identificar una planta», en el orden del Plan 3 del análisis de tareas.
+
+const LABEL_Q: BriefQuestion = {
+  id: 'label',
+  target: 'label',
+  title: '¿Tiene una etiqueta con su nombre?',
+  help: 'Mira la maceta o si hay un palito clavado en la tierra. Si dice el nombre, ya casi está.',
+  chip: 'Etiqueta',
+  options: [
+    { label: 'Sí, tiene etiqueta', value: 'si' },
+    { label: 'No tiene', value: 'no', hint: 'O no dice el nombre' }
+  ],
+  assumption: 'La planta no tiene etiqueta.',
+  detail: 'Si tiene etiqueta, su nombre resuelve casi todo.'
+};
+
+const LEAF_Q: BriefQuestion = {
+  id: 'leaf',
+  target: 'leaf',
+  title: '¿Cómo son sus hojas?',
+  help: 'Mira una hoja de cerca. Su forma y su grosor son lo que más ayuda a reconocerla.',
+  chip: 'Hojas',
+  options: [
+    { label: 'Grandes y con agujeros', value: 'agujeros', hint: 'O con cortes' },
+    { label: 'Gruesas, como de goma', value: 'gruesas' },
+    { label: 'Largas y delgadas', value: 'largas', hint: 'Como cintas' },
+    { label: 'En forma de corazón', value: 'corazon' }
+  ],
+  assumption: 'Tiene hojas verdes medianas.',
+  detail: 'Si sus hojas son de otra forma, las plantas posibles cambian.'
+};
+
+const GROWTH_Q: BriefQuestion = {
+  id: 'growth',
+  target: 'growth',
+  title: '¿Cómo crece?',
+  help: 'Fíjate de dónde salen las hojas y hacia dónde van.',
+  chip: 'Cómo crece',
+  options: [
+    { label: 'Cuelga o trepa', value: 'cuelga' },
+    { label: 'Sale derecha de la tierra', value: 'derecha' },
+    { label: 'Forma una rosa baja', value: 'roseta', hint: 'Las hojas salen del centro' }
+  ],
+  assumption: 'Sale derecha de la tierra.',
+  detail: 'Si cuelga o forma una rosa, las plantas posibles cambian.'
+};
+
+const BLOOM_Q: BriefQuestion = {
+  id: 'bloom',
+  target: 'bloom',
+  title: '¿Tiene flores ahora?',
+  help: 'Las flores ayudan mucho a reconocerla. Si no tiene, también sirve.',
+  chip: 'Flores',
+  options: [
+    { label: 'Sí', value: 'si' },
+    { label: 'No', value: 'no' }
+  ],
+  assumption: 'No tiene flores ahora.',
+  detail: 'Si tiene flores, las plantas posibles cambian.'
+};
+
+/** Frases que se escriben en la caja al responder si tiene etiqueta. El mensaje sigue siendo del usuario. */
+export const LABEL_TEXT: Record<string, string> = {
+  si: 'Quiero saber qué planta tengo. Tiene una etiqueta que dice: ',
+  no: 'Quiero saber qué planta tengo.'
+};
+
 /** Frase que se escribe en la caja al responder para qué es la planta. El mensaje sigue siendo del usuario. */
 export const PURPOSE_TEXT: Record<string, string> = {
   decorar: 'Quiero una planta para decorar mi casa.',
@@ -318,8 +385,8 @@ function isAnswered(question: BriefQuestion, brief: Brief): boolean {
  * Solo devuelve las que el mensaje no responde ya.
  */
 export function questionsFor(input: string, brief: Brief = {}): BriefQuestion[] {
-  // Al entrar por «Escoger una planta», la IA pregunta aunque la caja esté vacía.
-  if (input.trim().length < 4 && brief.goal !== 'elegir') return [];
+  // Al entrar por «Escoger» o «Identificar», la IA pregunta aunque la caja esté vacía.
+  if (input.trim().length < 4 && brief.goal !== 'elegir' && brief.goal !== 'identificar') return [];
 
   const detected = detectBrief(input);
   const answered: Brief = { ...detected, ...brief };
@@ -332,7 +399,9 @@ export function questionsFor(input: string, brief: Brief = {}): BriefQuestion[] 
     if (!hasSymptom(input)) out.push(SYMPTOM);
     out.push(SINCE, DRAINAGE, WATER, RECENT);
   } else if (goal === 'identificar') {
-    out.push(LEAF_TRAIT, GROWTH_HABIT, LIGHT);
+    // Plan 3: primero la etiqueta. Si dice el nombre, no hace falta preguntar más.
+    out.push(LABEL_Q);
+    if (answered.label !== 'si') out.push(LEAF_Q, GROWTH_Q, BLOOM_Q);
   } else if (goal === 'cuidar') {
     out.push(LIGHT, WATER, DRAINAGE, RECENT);
   } else if (goal === 'elegir') {

@@ -34,6 +34,7 @@
     <article class="cand" class:changed={canUndo(node, 'plantas')}>
       <div class="cand-art"><PlantArt art={c.art} color={c.color} /></div>
       <div class="cand-body">
+        {#if c.probable}<span class="probable"><Check size={12} /> La más probable</span>{/if}
         <h3>{c.name}</h3>
         <p class="scientific">{c.scientific}</p>
         {#if c.reasons?.length}
@@ -42,19 +43,29 @@
               <li class:warn={!r.ok}>{#if r.ok}<Check size={14} />{:else}<CircleExclamationPoint size={14} />{/if} {r.text}</li>
             {/each}
           </ul>
-          <p class="needs">{c.needs}</p>
+          {#if !c.rasgos}<p class="needs">{c.needs}</p>{/if}
         {:else}
           <p class="fit">{c.fit}</p>
         {/if}
         {#if c.surprise}
           <p class="surprise"><Lightbulb size={14} /> <span><strong>Quizá no lo sabías.</strong> {c.surprise}</span></p>
         {/if}
+        {#if c.rasgos}
+          <!-- Al identificar se compara con la planta real: hojas, borde, tallo y forma (subtarea 3.3.9). -->
+          <dl class="cand-table">
+            <div><dt>Hojas</dt><dd>{c.rasgos.hojas}</dd></div>
+            <div><dt>Borde</dt><dd>{c.rasgos.borde}</dd></div>
+            <div><dt>Tallo</dt><dd>{c.rasgos.tallo}</dd></div>
+            <div><dt>Forma</dt><dd>{c.rasgos.forma}</dd></div>
+          </dl>
+        {:else}
         <dl class="cand-table">
           <div><dt>Luz</dt><dd>{c.light}</dd></div>
           <div><dt>Riego</dt><dd>{c.water}</dd></div>
           <div><dt>Tamaño</dt><dd>{c.size}</dd></div>
           <div><dt>Mascotas</dt><dd class="pet {c.pets}">{#if c.pets === 'segura'}<Check size={13} />{:else if c.pets === 'precaucion'}<CircleExclamationPoint size={13} />{:else}<TriangleExclamationPoint size={13} />{/if} {petLabel[c.pets]}</dd></div>
         </dl>
+        {/if}
         <div class="cand-actions">
           <button class="btn tiny" onclick={() => chooseCandidate(c)}>{identificar ? 'Es esta' : 'Escoger esta'} <ArrowRight size={13} /></button>
           {#if !identificar}

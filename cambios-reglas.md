@@ -491,3 +491,28 @@ Reglas tomadas de `documentacion/reglas.typ` (Johnson, *Designing with the Mind 
 **Problema.** Debajo de las opciones estaba el desplegable "Descarté N plantas que quizá conocías", que repetía lo que ya decía "Lo que tuve en cuenta" (por ejemplo, que se descartaron las plantas que dañan a las mascotas). Al cocinar o regalar, las descartadas aportaban poco.
 
 **Cambio.** Se quitó el desplegable. Cuando importa, las plantas descartadas se nombran dentro del criterio que las descartó, en "Lo que tuve en cuenta". Por ejemplo: "Hay gatos o perros. Descarté las plantas que les hacen daño si muerden sus hojas, como el potos, la ZZ y la sansevieria." Así el usuario sigue reconociendo las plantas comunes que no le convienen. Al cocinar o regalar no se nombran.
+
+## Tarea "Identificar una planta" según el análisis de tareas
+
+### Reglas 1.1, 1.2, 2.5, 6.6, 7.6 y 7.9
+
+**Pantalla.** Entrada, preguntas de la caja de escritura, opciones, respuesta "Es una …" y panel derecho.
+
+**Problema.**
+- La interfaz escribía por el usuario al entrar ("Sus hojas son grandes, verdes y con agujeros."), a diferencia de "Escoger" (1.1).
+- No preguntaba por la etiqueta, que es el atajo del Plan 3.2 (1.2).
+- Las preguntas no seguían el paso 3.1 y usaban palabras técnicas como "porte", "familia botánica" o "suculencia marcada" (6.6, 7.6).
+- Además preguntaba por la luz, que no sirve para identificar.
+- Las opciones comparaban datos de cuidado (luz, riego, tamaño y mascotas) en lugar de lo que el usuario ve en su planta (2.5).
+- No decía qué tan probable era cada opción.
+- "Es esta" saltaba directo a los cuidados, sin decidir ni anotar el nombre (3.4).
+
+**Cambio.**
+- Al entrar, la caja queda vacía y la IA pregunta primero "¿Tiene una etiqueta con su nombre?".
+- Si tiene, el usuario escribe lo que dice y la IA responde "Es un …", o avisa que no reconoce el nombre y le ofrece describir sus hojas.
+- Si no tiene, pregunta cómo son sus hojas, cómo crece y si tiene flores, con palabras de todos los días.
+- Cada opción muestra en qué coincide con lo que contó (con un visto) y en qué no (con un aviso), marca "La más probable" y compara Hojas, Borde, Tallo y Forma, con las mismas filas en las tres.
+- "Es esta" abre "Es una …", con su nombre común, el nombre que dice la etiqueta, cómo confirmarlo, "Con qué se confunde", sus rasgos y el bloque "Ahora que sabes cuál es", desde donde el usuario decide cuándo ver sus cuidados.
+- En el panel, los pasos son los del análisis (revisar la etiqueta, contar cómo es, comparar con tu planta y decidir el nombre).
+- "Lo que sé de ti" permite cambiar las hojas, cómo crece y las flores, y las opciones se actualizan (7.9).
+- Al identificar son hasta cuatro preguntas, porque la primera es la de la etiqueta.

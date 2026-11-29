@@ -6,6 +6,7 @@
   import { activeNode, allNodes, app, chooseCandidate, toast, togglePin, unconfirmed, updateBrief } from '#lib/store.svelte';
   import { purposeOf } from '#lib/engine/context';
   import { toggleLista } from '#lib/listaCorta';
+  import { LABEL_TEXT } from '#lib/brief';
   import PlantArt from './PlantArt.svelte';
   import SupuestosCriticos from './SupuestosCriticos.svelte';
 
@@ -50,11 +51,18 @@
         { texto: 'Escoger una y reconocerla', hta: '1.5', hecho: escogida && (node?.stepsDone?.length ?? 0) > 0 }
       ];
     if (tarea === 'identificar')
-      return [
-        { texto: 'Describir sus hojas y su forma', hta: '3.1', hecho: !!node },
-        { texto: 'Comparar las plantas posibles', hta: '3.3', hecho: escogida },
-        { texto: 'Decidir el nombre', hta: '3.4', hecho: escogida }
-      ];
+      return b.label === 'si'
+        ? [
+            { texto: 'Revisar si tiene etiqueta', hta: '3.2.1', hecho: true },
+            { texto: 'Leer el nombre de la etiqueta', hta: '3.2.1', hecho: !!node?.reconocer },
+            { texto: 'Decidir el nombre', hta: '3.4', hecho: escogida && (node?.stepsDone?.length ?? 0) > 0 }
+          ]
+        : [
+            { texto: 'Revisar si tiene etiqueta', hta: '3.2.1', hecho: !!node || !!b.label },
+            { texto: 'Contar cómo es', hta: '3.1', hecho: !!node || (!!b.leaf && !!b.growth) },
+            { texto: 'Comparar con tu planta', hta: '3.3', hecho: escogida },
+            { texto: 'Decidir el nombre', hta: '3.4', hecho: escogida && (node?.stepsDone?.length ?? 0) > 0 }
+          ];
     if (tarea === 'cuidar')
       return [
         { texto: 'Ver qué luz, riego, tierra y maceta necesita', hta: '4.3', hecho: !!node },
@@ -67,7 +75,7 @@
   const actual = $derived(pasos.findIndex((p) => !p.hecho));
 
   const generating = $derived(node?.status === 'generando');
-  const listas = $derived(!!node && (node.done ?? 0) >= 3 && !generating);
+  const listas = $derived(!!node && !generating && (node.done ?? 0) >= Math.min(3, node.milestones.length || 1));
 
   /**
    * Lo que sigue: como el análisis de tareas dice qué hace el usuario después de cada paso,
@@ -95,6 +103,24 @@
   const sigue = $derived.by(() => {
     if (!node || !listas) return null;
     // Al comparar opciones no se sugiere nada: las tarjetas lado a lado ya son la comparación.
+    if (tarea === 'identificar' && !node.candidates?.length && !node.reconocer)
+      return {
+        texto: 'Respóndeme cómo son sus hojas y cómo crece, y te muestro las plantas posibles.',
+        accion: 'Describir sus hojas',
+        hacer: () => {
+          // Plan 3: si la etiqueta no sirve, se vuelve a observar la planta (3.1).
+          app.activeNodeId = '';
+          app.brief = { goal: 'identificar', label: 'no' };
+          app.composer = LABEL_TEXT.no;
+        }
+      };
+    if (tarea === 'identificar' && escogida)
+      return {
+        texto: `Anota su nombre para buscar sus cuidados o pedirla en un vivero: ${node.reconocer?.name ?? ''} (${node.species}).`,
+        accion: 'Copiar el nombre',
+        icono: Copy,
+        hacer: () => copiar(`${node.reconocer?.name ?? ''} (${node.species})`)
+      };
     if (tarea === 'elegir' && escogida)
       return {
         texto: `Antes de ir al vivero, anota el nombre que debe decir la etiqueta: ${node.species}.`,
@@ -104,9 +130,9 @@
       };
     if (tarea === 'identificar' && node.candidates?.length)
       return {
-        texto: 'Si ninguna se parece, cuéntame otra parte de la planta, como el tallo o las flores.',
-        accion: 'Describir otra parte',
-        hacer: () => empezar('Además, el tallo de mi planta es ')
+        texto: 'Si ninguna se parece a tu planta, cambia tus respuestas en «Lo que sé de ti» y te muestro otras.',
+        accion: 'Cambiar mis respuestas',
+        hacer: () => document.getElementById('data-title')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
       };
     if (tarea === 'cuidar' && actual === 1)
       return {
@@ -131,13 +157,46 @@
   });
 
   /** Se pueden cambiar los datos en la respuesta de opciones para escoger. */
-  const datosEditables = $derived(tarea === 'elegir' && !!node?.candidates?.length && listas);
+  const datosEditables = $derived((tarea === 'elegir' || tarea === 'identificar') && !!node?.candidates?.length && listas);
 
   const filasDatos = $derived.by(() => {
     if (!node) return [];
     const b = node.brief ?? {};
+    if (tarea === 'identificar')
+      return [
+        {
+          campo: 'leaf' as const,
+          titulo: 'Hojas',
+          actual: b.leaf ?? '',
+          opciones: [
+            { valor: 'agujeros', texto: 'Con agujeros' },
+            { valor: 'gruesas', texto: 'Gruesas' },
+            { valor: 'largas', texto: 'Largas' },
+            { valor: 'corazon', texto: 'De corazón' }
+          ]
+        },
+        {
+          campo: 'growth' as const,
+          titulo: 'Cómo crece',
+          actual: b.growth ?? '',
+          opciones: [
+            { valor: 'cuelga', texto: 'Cuelga o trepa' },
+            { valor: 'derecha', texto: 'Derecha' },
+            { valor: 'roseta', texto: 'Rosa baja' }
+          ]
+        },
+        {
+          campo: 'bloom' as const,
+          titulo: 'Flores ahora',
+          actual: b.bloom ?? '',
+          opciones: [
+            { valor: 'si', texto: 'Sí' },
+            { valor: 'no', texto: 'No' }
+          ]
+        }
+      ];
     const purpose = b.purpose || purposeOf(node.prompt.toLowerCase(), b);
-    const filas: { campo: 'purpose' | 'light' | 'pets' | 'flowers'; titulo: string; actual: string; opciones: { valor: string; texto: string }[] }[] = [
+    const filas: { campo: 'purpose' | 'light' | 'pets' | 'flowers' | 'leaf' | 'growth' | 'bloom'; titulo: string; actual: string; opciones: { valor: string; texto: string }[] }[] = [
       {
         campo: 'purpose',
         titulo: 'Para qué',
