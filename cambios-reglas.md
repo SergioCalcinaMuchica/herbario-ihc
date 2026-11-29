@@ -373,3 +373,13 @@ Reglas tomadas de `documentacion/reglas.typ` (Johnson, *Designing with the Mind 
 **Problema.** El encabezado repetía la fecha dos veces, mostraba siempre "Completa", contaba las continuaciones (que ya están en el Árbol) y repetía "Desde: …", que ya se ve en las migas de pan. Además tenía tres botones con texto al lado del título.
 
 **Cambio.** Queda el título y debajo una sola línea con la fecha. El estado solo aparece cuando la respuesta no está completa (generando, detenida o desactualizada). Al lado del título quedan "Fijado" y un menú "Más" con "Otra versión", "Descargar", "Editar mi pregunta" y "Restaurar palabras difíciles".
+
+### Regla 2.8 (tu mensaje)
+
+**Regla.** No usar cuadros de agrupación innecesarios si el espaciado basta.
+
+**Pantalla.** Respuesta, bloque "Tu mensaje".
+
+**Problema.** El mensaje del usuario estaba en una caja grande con ícono, etiqueta y borde. Ocupaba casi lo mismo que la respuesta, aunque el usuario ya sabe lo que escribió.
+
+**Cambio.** El mensaje queda en una sola línea en gris bajo el título: "Preguntaste: …", sin caja ni ícono.

@@ -352,13 +352,7 @@
     {/if}
 
     {#if node.prompt}
-      <section class="ask" aria-label="Tu mensaje">
-        <span class="ask-icon" aria-hidden="true"><UserRound size={15} /></span>
-        <div>
-          <span class="ask-label">Tu mensaje</span>
-          <p class="ask-text">{node.prompt}</p>
-        </div>
-      </section>
+      <p class="ask-line" aria-label="Tu mensaje"><span>Preguntaste:</span> {node.prompt}</p>
     {/if}
 
     {#if node.esencia}
