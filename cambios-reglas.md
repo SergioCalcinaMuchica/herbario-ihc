@@ -363,3 +363,13 @@ Reglas tomadas de `documentacion/reglas.typ` (Johnson, *Designing with the Mind 
 **Problema.** Debajo de cada respuesta estaban el bloque "Contexto de esta respuesta" y los enlaces "Ver las tres voces", "Editar mi pregunta" y "Restaurar términos". Hablan de cómo funciona la herramienta y no de la planta, y alargaban la respuesta.
 
 **Cambio.** El bloque de contexto se quitó de la respuesta; esa información sigue en el Historial de la barra superior. "Editar mi pregunta" y "Restaurar palabras difíciles" pasan a un menú "Más" en el encabezado de la respuesta.
+
+### Reglas 3.2 y 6.4
+
+**Regla.** Crear una jerarquía visual para que el usuario se enfoque en lo relevante (3.2). Reducir el texto y las instrucciones de la interfaz (6.4).
+
+**Pantalla.** Encabezado de la respuesta.
+
+**Problema.** El encabezado repetía la fecha dos veces, mostraba siempre "Completa", contaba las continuaciones (que ya están en el Árbol) y repetía "Desde: …", que ya se ve en las migas de pan. Además tenía tres botones con texto al lado del título.
+
+**Cambio.** Queda el título y debajo una sola línea con la fecha. El estado solo aparece cuando la respuesta no está completa (generando, detenida o desactualizada). Al lado del título quedan "Fijado" y un menú "Más" con "Otra versión", "Descargar", "Editar mi pregunta" y "Restaurar palabras difíciles".

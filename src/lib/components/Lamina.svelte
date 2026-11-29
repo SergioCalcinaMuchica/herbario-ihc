@@ -289,30 +289,24 @@
   <article class="lamina">
     <header class="lamina-head">
       <div class="titles">
-        <p class="eyebrow"><Flower2 size={12} /> {node.species} · {node.date}</p>
         <h1>{node.title}</h1>
+        <!-- Una sola línea: la fecha, y el estado solo cuando la respuesta no está completa. -->
         <p class="meta">
-          <span><CalendarDays size={11} /> {node.generatedAt}</span>
-          <span class="status {node.status}">{statusLabels[node.status]}</span>
-          {#if parentNode}
-            <button class="link" onclick={() => openNode(parentNode.id)}>Desde: {parentNode.title}</button>
-          {/if}
-          {#if lines > 1}
-            <span class="lines" title={`${lines} continuaciones desde esta respuesta`}>{lines} continuaciones</span>
-          {/if}
+          <span>{node.generatedAt}</span>
+          {#if node.status !== 'lista'}<span class="status {node.status}">{statusLabels[node.status]}</span>{/if}
         </p>
       </div>
       <div class="head-actions">
         <button class="btn ghost" aria-pressed={node.pinned} onclick={() => togglePin(node)}>
           <Pin size={15} fill={node.pinned ? 'currentColor' : 'none'} /> {node.pinned ? 'Fijado' : 'No fijado'}
         </button>
-        {#if !node.reconocer}
-          <button class="btn ghost" onclick={() => regenerate(node)}><RefreshCw size={15} /> Otra versión</button>
-        {/if}
-        <button class="btn ghost" onclick={download}><Download size={15} /> Descargar</button>
         <details class="more head-more">
           <summary class="btn ghost more-toggle">Más <ChevronDown class="chevron" size={13} /></summary>
           <div class="more-menu">
+            {#if !node.reconocer}
+              <button class="btn tiny ghost" onclick={(e) => { closeMenu(e); regenerate(node); }}><RefreshCw size={13} /> Otra versión</button>
+            {/if}
+            <button class="btn tiny ghost" onclick={(e) => { closeMenu(e); download(); }}><Download size={13} /> Descargar</button>
             <button class="btn tiny ghost" onclick={(e) => { closeMenu(e); reformulate(node); }}><Pencil size={13} /> Editar mi pregunta</button>
             {#if Object.keys(node.replaced).length}
               <button class="btn tiny ghost" onclick={(e) => { closeMenu(e); restoreTerms(node); }}><Undo2 size={13} /> Restaurar palabras difíciles</button>
