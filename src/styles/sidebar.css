@@ -352,3 +352,14 @@
 .descartes summary::-webkit-details-marker { display: none; }
 .descartes[open] .chevron { transform: rotate(180deg); }
 .descartes ul { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 5px; color: var(--ink-soft); line-height: 1.4; }
+
+/* Suposiciones en el panel: el texto arriba y los botones debajo. */
+.panel-right .assumptions-bar {
+  margin: 16px 0 0;
+  grid-template-columns: 22px minmax(0, 1fr);
+  padding: 11px 12px;
+  font-size: 13px;
+}
+.panel-right .assumptions-bar .bar-text strong { font-size: 12px; }
+.panel-right .assumptions-bar .why { font-size: 11.5px; }
+.panel-right .assumptions-bar .bar-actions { grid-column: 2; justify-content: flex-start; }

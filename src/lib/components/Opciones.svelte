@@ -17,10 +17,11 @@
   } from '@lucide/svelte';
   import type { Candidate, KnowledgeNode } from '#lib/types';
   import { tick } from 'svelte';
-  import { activeNode, allNodes, app, chooseCandidate, toast, togglePin } from '#lib/store.svelte';
+  import { activeNode, allNodes, app, chooseCandidate, toast, togglePin, unconfirmed } from '#lib/store.svelte';
   import { applyCandOption, CAND_OPTIONS } from '#lib/engine/ajustes';
   import { adjust, canUndo, closeMenu, undoAdjust } from '#lib/deshacer.svelte';
   import PlantArt from './PlantArt.svelte';
+  import SupuestosCriticos from './SupuestosCriticos.svelte';
 
   type Tarea = 'elegir' | 'identificar' | 'cuidar';
 
@@ -36,6 +37,8 @@
     if (parent?.candidates?.length) return parent.species === 'Especie por identificar' ? 'identificar' : 'elegir';
     return '';
   });
+
+  const supuestos = $derived(unconfirmed(node).length > 0);
 
   const nombres: Record<Tarea, string> = {
     elegir: 'Escoger una planta',
@@ -157,9 +160,10 @@
   };
 </script>
 
-{#if tarea}
-  {@const Icono = iconos[tarea]}
+{#if tarea || supuestos}
   <aside class="panel-right" aria-label="Pasos y opciones">
+    {#if tarea}
+    {@const Icono = iconos[tarea]}
     <section class="task-steps" aria-labelledby="task-title">
       <h2 id="task-title"><Icono size={17} /> {nombres[tarea]}</h2>
       <ol>
@@ -172,6 +176,7 @@
         {/each}
       </ol>
     </section>
+    {/if}
 
     {#if sigue}
       {@const IconoSigue = sigue.icono}
@@ -181,6 +186,9 @@
         <button class="btn tiny" onclick={sigue.hacer}>{#if IconoSigue}<IconoSigue size={13} />{/if} {sigue.accion}</button>
       </section>
     {/if}
+
+    <!-- Lo que la IA supuso: lo decide el usuario, por eso va aquí y no en medio de la respuesta. -->
+    <SupuestosCriticos />
 
     {#if node && node.candidates?.length}
       <section class="options" aria-labelledby="options-title">

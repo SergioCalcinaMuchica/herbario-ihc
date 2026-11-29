@@ -341,3 +341,15 @@ Reglas tomadas de `documentacion/reglas.typ` (Johnson, *Designing with the Mind 
 - Si es para cocinar, salen hierbas, y si el lugar no tiene sol la respuesta lo avisa desde la primera frase.
 - "Escoger esta" abre "Cómo reconocer…", con la forma y el color de sus hojas, el nombre que debe decir la etiqueta, "Con qué se confunde" y el bloque "Cuando la tengas en casa", desde donde el usuario decide cuándo pasar a sus cuidados.
 - La tarea se llama "Escoger" en todas partes, y el panel derecho ya no muestra la etiqueta "Tu tarea".
+
+## Lámina menos cargada
+
+### Regla 8.1 (suposiciones)
+
+**Regla.** Diseñar el software de manera que pase desapercibido y permita enfocarse en la tarea.
+
+**Pantalla.** Respuesta y panel derecho.
+
+**Problema.** La franja amarilla "Asumí 2 cosas que no me dijiste", con su borde punteado y tres botones, estaba en medio de la lectura, entre la respuesta y los pasos, y cortaba el texto.
+
+**Cambio.** La franja pasa al panel derecho, debajo de "Lo que sigue", con el texto arriba y los botones "Confirmar" y "Corregir" debajo. Es algo que el usuario decide, como las opciones, y el centro queda para la respuesta. Si la respuesta no tiene una tarea conocida pero sí suposiciones, el panel aparece solo con ellas.

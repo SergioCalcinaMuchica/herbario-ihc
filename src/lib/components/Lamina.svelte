@@ -59,7 +59,6 @@
   import { applyParamOption, makeShorter, makeSimpler, paramOptions } from '#lib/engine/ajustes';
   import { adjust, canUndo as canUndoFor, closeMenu, undoAdjust } from '#lib/deshacer.svelte';
   import Contexto from './Contexto.svelte';
-  import SupuestosCriticos from './SupuestosCriticos.svelte';
 
   const node = $derived(activeNode());
   const parentNode = $derived(
@@ -398,7 +397,6 @@
       </section>
     {/if}
 
-    <SupuestosCriticos />
 
     {#if done >= 3 && node.candidates?.length}
       <p class="to-panel"><ArrowRight size={14} /> Las {node.candidates.length} opciones están en el panel de la derecha, para compararlas mientras lees.</p>
