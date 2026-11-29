@@ -481,3 +481,13 @@ Reglas tomadas de `documentacion/reglas.typ` (Johnson, *Designing with the Mind 
 **Problema.** El campo y los botones "Guardar" y "Cancelar" iban en una sola fila, y en el ancho del panel "Cancelar" se salía del recuadro.
 
 **Cambio.** El campo ocupa toda la fila y los botones van debajo, dentro del recuadro.
+
+### Regla 3.7 (plantas descartadas)
+
+**Regla.** No incluir ruido repetitivo e innecesario.
+
+**Pantalla.** Respuesta "Tres opciones para escoger".
+
+**Problema.** Debajo de las opciones estaba el desplegable "Descarté N plantas que quizá conocías", que repetía lo que ya decía "Lo que tuve en cuenta" (por ejemplo, que se descartaron las plantas que dañan a las mascotas). Al cocinar o regalar, las descartadas aportaban poco.
+
+**Cambio.** Se quitó el desplegable. Cuando importa, las plantas descartadas se nombran dentro del criterio que las descartó, en "Lo que tuve en cuenta". Por ejemplo: "Hay gatos o perros. Descarté las plantas que les hacen daño si muerden sus hojas, como el potos, la ZZ y la sansevieria." Así el usuario sigue reconociendo las plantas comunes que no le convienen. Al cocinar o regalar no se nombran.

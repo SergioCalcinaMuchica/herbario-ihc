@@ -95,9 +95,35 @@ function explain(list: Candidate[], t: string, brief: Brief, purpose: string): C
  * «Lo que tuve en cuenta»: cada dato que dio el usuario y por qué importa al escoger.
  * Así aprende el criterio y no solo el resultado.
  */
-export function criteriaFor(t: string, brief: Brief = {}): Criterio[] {
+const ARTICULO: Record<string, string> = {
+  Potos: "el potos",
+  ZZ: "la ZZ",
+  Sansevieria: "la sansevieria",
+  Aloe: "el aloe",
+  Lavanda: "la lavanda",
+  Cactus: "el cactus",
+  Calathea: "la calathea",
+  Helecho: "el helecho",
+  Monstera: "la monstera",
+  Orquídea: "la orquídea",
+};
+
+/** «como el potos, la ZZ y la sansevieria», con las plantas descartadas por ese motivo. */
+function como(descartes: Descarte[]): string {
+  const names = descartes.map((d) => ARTICULO[d.name] ?? d.name.toLowerCase());
+  if (!names.length) return "";
+  const list = names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} y ${names[names.length - 1]}`;
+  return `, como ${list}`;
+}
+
+export function criteriaFor(t: string, brief: Brief = {}, descartes: Descarte[] = []): Criterio[] {
   const purpose = purposeOf(t, brief);
   const out: Criterio[] = [];
+  // Las plantas descartadas se nombran dentro del criterio que las descartó, para que el usuario
+  // reconozca las comunes que no le convienen. Al cocinar o regalar no se nombran.
+  const nombrar = purpose === "decorar";
+  const porMascotas = nombrar ? descartes.filter((d) => /t[óo]xic|mascota/.test(d.why)) : [];
+  const porLuz = nombrar ? descartes.filter((d) => !porMascotas.includes(d)) : [];
   if (purpose === "decorar")
     out.push({ dato: "Para decorar", porque: "Busqué plantas de hojas vistosas que viven bien dentro de casa." });
   if (purpose === "regalar")
@@ -116,15 +142,15 @@ export function criteriaFor(t: string, brief: Brief = {}): Criterio[] {
         dato: "No le llega el sol",
         porque: purpose === "cocinar"
           ? "Las hierbas necesitan sol. En un lugar sin sol crecen débiles y con poco sabor."
-          : "Con poca luz solo algunas plantas crecen bien. Las que piden sol se ponen pálidas y estiradas.",
+          : `Con poca luz solo algunas plantas crecen bien. Las que piden más luz se ponen pálidas y estiradas${como(porLuz)}.`,
       });
     if (light === 2)
       out.push({ dato: "Le llega sol un rato", porque: "Con luz suave crecen bien las plantas de interior. Las que piden sol fuerte se estiran buscando luz." });
     if (light === 3)
-      out.push({ dato: "Le llega sol directo", porque: "El sol directo quema las hojas de las plantas de sombra, así que escogí plantas que lo aguantan." });
+      out.push({ dato: "Le llega sol directo", porque: `El sol directo quema las hojas de las plantas de sombra${como(porLuz)}. Por eso escogí plantas que lo aguantan.` });
   }
   if (wantsPets(t, brief))
-    out.push({ dato: "Hay gatos o perros", porque: "Descarté las plantas que les hacen daño si muerden sus hojas." });
+    out.push({ dato: "Hay gatos o perros", porque: `Descarté las plantas que les hacen daño si muerden sus hojas${como(porMascotas)}.` });
   else if (brief.pets === "sin_mascotas")
     out.push({ dato: "No hay mascotas", porque: "Pude incluir plantas que serían peligrosas para un gato o un perro." });
   return out;

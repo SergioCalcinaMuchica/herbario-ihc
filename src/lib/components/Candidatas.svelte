@@ -82,16 +82,7 @@
   <p class="adjust-done"><CircleCheck size={14} /> Cambiaste las opciones. <button class="link" onclick={() => undoAdjust(node)}>Deshacer</button></p>
 {/if}
 
-{#if node.descartes?.length}
-  <details class="descartes">
-    <summary>Descarté {node.descartes.length} plantas que quizá conocías <ChevronDown class="chevron" size={13} /></summary>
-    <ul>
-      {#each node.descartes as d (d.name)}
-        <li><strong>{d.name}.</strong> {d.why}</li>
-      {/each}
-    </ul>
-  </details>
-{/if}
+<!-- Las descartadas se nombran en «Lo que tuve en cuenta», dentro del criterio que las descartó. -->
 
 {#if node.brief?.pets === 'mascotas' || (node.candidates ?? []).some((c) => c.pets !== 'segura')}
   <p class="safety-note" role="note">

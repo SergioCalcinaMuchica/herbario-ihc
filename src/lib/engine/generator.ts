@@ -83,7 +83,7 @@ export function buildContent(
       actions: [],
       params: [],
       sections: [],
-      criterios: criteriaFor(t, brief),
+      criterios: criteriaFor(t, brief, set.descartes),
       descartes: set.descartes,
       cards: [
         ...cons
