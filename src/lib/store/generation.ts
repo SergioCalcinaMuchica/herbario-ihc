@@ -21,6 +21,7 @@ function applyGenerated(node: KnowledgeNode, content: Generated) {
   node.descartes = content.descartes;
   node.criterios = content.criterios;
   node.reconocer = content.reconocer;
+  node.rutina = content.rutina;
   node.milestones = content.milestones;
   node.species = content.species || node.species;
   node.cards = mergeGenerated(node.cards, content.cards);
@@ -48,7 +49,10 @@ export function updateBrief(node: KnowledgeNode, change: Partial<Brief>) {
     const old = Object.values(frases).find((f) => node.prompt.includes(f));
     if (old) node.prompt = node.prompt.replace(old, frases[change.purpose]);
   }
+  // Se conservan las explicaciones que el usuario ya pidió en los datos que siguen iguales.
+  const notas = new Map(node.params.filter((p) => p.note).map((p) => [`${p.label}|${p.value}`, p.note]));
   applyGenerated(node, buildContent(node.prompt, branch, node.brief));
+  node.params = node.params.map((p) => ({ ...p, note: notas.get(`${p.label}|${p.value}`) ?? p.note }));
   node.discarded = [];
   toast("Actualicé las opciones con tu cambio");
 }
@@ -434,6 +438,7 @@ export function send(
     descartes: content.descartes,
     criterios: content.criterios,
     reconocer: content.reconocer,
+    rutina: content.rutina,
     pinned: !!content.reconocer,
     brief: { ...brief },
     status: "generando",

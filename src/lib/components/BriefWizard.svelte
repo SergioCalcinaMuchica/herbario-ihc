@@ -5,7 +5,9 @@
     applySymptom,
     detectBrief,
     inferGoal,
+    CARE_TEXT,
     LABEL_TEXT,
+    PLANTAS_CUIDADO,
     PURPOSE_TEXT,
     questionsFor,
     type BriefGoal,
@@ -47,7 +49,8 @@
   const known = $derived.by(() => {
     const out: string[] = [];
     const plant = promptSpecies(app.composer);
-    if (plant) out.push(plant);
+    // Al conocer sus cuidados, la planta ya aparece con su nombre común.
+    if (plant && !displayBrief.plant) out.push(plant);
     out.push(...briefSummary(displayBrief));
 
     const t = app.composer.toLowerCase();
@@ -72,6 +75,22 @@
       app.composer = applySymptom(app.composer, value);
     } else if (question.target === 'goal') {
       app.brief.goal = value as BriefGoal;
+    } else if (question.target === 'plant') {
+      if (value === 'nose') {
+        // Plan 0: si no se conoce la planta, primero se identifica (tarea 3).
+        app.brief = { goal: 'identificar' };
+        app.composer = '';
+        asked = [];
+        skipped = [];
+        return;
+      }
+      app.brief.plant = value;
+      const nombre = PLANTAS_CUIDADO.find((p) => p.valor === value)?.texto.toLowerCase() ?? '';
+      app.composer = `Quiero saber cómo cuidar mi ${nombre}.`;
+    } else if (question.target === 'caring' || (question.target === 'water' && app.brief.goal === 'cuidar')) {
+      (app.brief as Record<string, string>)[question.target] = value;
+      const frase = CARE_TEXT[question.target as 'caring' | 'water'][value];
+      if (frase && !app.composer.includes(frase)) app.composer = `${app.composer.trim()} ${frase}`.trim();
     } else if (question.target === 'label') {
       // Con etiqueta, la frase queda abierta para que el usuario escriba lo que dice.
       app.brief.label = value as Brief['label'];

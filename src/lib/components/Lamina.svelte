@@ -58,7 +58,7 @@
     togglePin,
     toast
   } from '#lib/store.svelte';
-  import { applyParamOption, makeShorter, makeSimpler, paramOptions } from '#lib/engine/ajustes';
+  import { applyAdvice, applyParamOption, makeShorter, makeSimpler, paramOptions } from '#lib/engine/ajustes';
   import { adjust, canUndo as canUndoFor, closeMenu, undoAdjust } from '#lib/deshacer.svelte';
 
   const node = $derived(activeNode());
@@ -93,6 +93,9 @@
   const percent = $derived(Math.min(100, Math.round((done / total) * 100)));
 
   let openTerm = $state<Term | null>(null);
+  // «Me dijeron otra cosa»: qué dato tiene abierto el campo y lo que escribió el usuario.
+  let consejoIdx = $state(-1);
+  let consejo = $state('');
   // Respuesta recién actualizada: el aviso verde se muestra en el lugar del aviso de desactualizada.
   let updatedId = $state('');
 
@@ -116,9 +119,9 @@
     },
     {
       title: 'Conocer sus cuidados',
-      text: 'Luz, riego, tierra y maceta, y el porqué de cada uno.',
+      text: 'Te pregunto qué planta es y cómo la cuidas hoy.',
       goal: 'cuidar' as const,
-      prompt: 'Tengo un potos. ¿Cuánta luz y cuánto riego necesita?'
+      prompt: ''
     }
   ];
 
@@ -396,6 +399,22 @@
     {/if}
 
 
+    {#if done >= 1 && node.rutina?.length}
+      <!-- Subtarea 4.5: comparar la rutina actual con los cuidados que necesita. -->
+      <section class="rutina" aria-labelledby="rutina-title">
+        <h2 id="rutina-title">Lo que haces y lo que necesita</h2>
+        {#each node.rutina as r (r.dato)}
+          <div class="rutina-row" class:warn={!r.ok}>
+            <span class="rutina-icon" aria-hidden="true">{#if r.ok}<Check size={15} />{:else}<CircleExclamationPoint size={15} />{/if}</span>
+            <div>
+              <strong>{r.dato}.</strong> Tú: {r.haces.toLowerCase()}. Necesita: {r.necesita.toLowerCase()}.
+              <span class="rutina-cambio">{r.cambio}</span>
+            </div>
+          </div>
+        {/each}
+      </section>
+    {/if}
+
     {#if done >= 1 && node.criterios?.length}
       <section class="criterios" aria-labelledby="criterios-title">
         <h2 id="criterios-title">Lo que tuve en cuenta</h2>
@@ -453,10 +472,20 @@
                   <summary class="btn tiny ghost more-toggle"><CircleQuestionMark size={12} /> Preguntar <ChevronDown class="chevron" size={12} /></summary>
                   <div class="more-menu">
                     {#each options as o (o.id)}
-                      <button class="btn tiny ghost" onclick={(e) => { closeMenu(e); adjust(node, `dato:${p.label}`, () => applyParamOption(node, i, o.id)); }}>{o.label}</button>
+                      <button class="btn tiny ghost" onclick={(e) => { closeMenu(e); if (o.id === 'dijeron') { consejoIdx = i; consejo = ''; } else adjust(node, `dato:${p.label}`, () => applyParamOption(node, i, o.id)); }}>{o.label}</button>
                     {/each}
                   </div>
                 </details>
+              {/if}
+              {#if consejoIdx === i}
+                <form class="advice" onsubmit={(e) => { e.preventDefault(); if (!consejo.trim()) return; adjust(node, `dato:${p.label}`, () => applyAdvice(node, i, consejo)); consejoIdx = -1; }}>
+                  <label for="advice-{i}">¿Qué te dijeron?</label>
+                  <input id="advice-{i}" bind:value={consejo} placeholder="Por ejemplo: riégala todos los días" />
+                  <div class="advice-actions">
+                    <button class="btn tiny" type="submit">Revisar</button>
+                    <button class="btn tiny ghost" type="button" onclick={() => (consejoIdx = -1)}>Cancelar</button>
+                  </div>
+                </form>
               {/if}
               {#if p.note}
                 <p class="param-note">

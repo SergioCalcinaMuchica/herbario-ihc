@@ -3,9 +3,11 @@
   // y aquí va el proceso del usuario: los pasos de la tarea, lo que dijo, su lista corta y lo que sigue.
   import { Check, Copy, Droplets, Flower2, Heart, Lightbulb, Pin, ScanLine, X } from '@lucide/svelte';
   import { tick } from 'svelte';
+  import type { KnowledgeNode } from '#lib/types';
   import { activeNode, allNodes, app, chooseCandidate, toast, togglePin, unconfirmed, updateBrief } from '#lib/store.svelte';
   import { purposeOf } from '#lib/engine/context';
   import { toggleLista } from '#lib/listaCorta';
+  import { ajuste } from '#lib/deshacer.svelte';
   import { LABEL_TEXT } from '#lib/brief';
   import PlantArt from './PlantArt.svelte';
   import SupuestosCriticos from './SupuestosCriticos.svelte';
@@ -63,13 +65,17 @@
             { texto: 'Comparar con tu planta', hta: '3.3', hecho: escogida },
             { texto: 'Decidir el nombre', hta: '3.4', hecho: escogida && (node?.stepsDone?.length ?? 0) > 0 }
           ];
-    if (tarea === 'cuidar')
-      return [
-        { texto: 'Ver qué luz, riego, tierra y maceta necesita', hta: '4.3', hecho: !!node },
-        { texto: 'Entender el porqué de cada dato', hta: '4.4', hecho: !!node?.params.some((p) => p.note) },
-        { texto: 'Comparar con cómo la cuidas ahora', hta: '4.5', hecho: !!node && allNodes().some((n) => n.parentId === node.id) },
-        { texto: 'Guardar los cuidados', hta: '4.6', hecho: !!node?.pinned }
+    if (tarea === 'cuidar') {
+      // Plan 4: comparar con la rutina (4.5) solo si ya se venía cuidando la planta.
+      const lista = [
+        { texto: 'Decir qué planta es', hta: '4.1', hecho: !!node || !!b.plant },
+        { texto: 'Ver sus cuidados', hta: '4.3', hecho: !!node },
+        { texto: 'Entender el porqué', hta: '4.4', hecho: !!node?.params.some((p) => p.note) }
       ];
+      if (b.caring === 'si') lista.push({ texto: 'Comparar con lo que haces', hta: '4.5', hecho: !!node?.rutina?.length });
+      lista.push({ texto: 'Guardar el resumen', hta: '4.6', hecho: !!node && (node.pinned || copiados.includes(node.id)) });
+      return lista;
+    }
     return [];
   });
   const actual = $derived(pasos.findIndex((p) => !p.hecho));
@@ -97,6 +103,26 @@
       toast('Nombre copiado');
     } catch {
       toast('No se pudo copiar. Anótalo a mano.');
+    }
+  }
+
+  // Respuestas cuyo resumen ya se copió (paso «Guardar el resumen», subtarea 4.6).
+  let copiados = $state<string[]>([]);
+
+  /** Resumen de cuidados en texto simple: los datos, la estación y los cambios que debe hacer. */
+  async function copiarResumen(n: KnowledgeNode) {
+    const lineas = [
+      n.title,
+      ...n.params.map((p) => `${p.label}: ${p.value}`),
+      ...n.sections.filter((x) => x.title === 'En invierno y en verano').map((x) => x.body),
+      ...(n.rutina ?? []).filter((r) => !r.ok).map((r) => `Cambio: ${r.cambio}`)
+    ];
+    try {
+      await navigator.clipboard.writeText(lineas.join('\n'));
+      copiados = [...copiados, n.id];
+      toast('Resumen copiado');
+    } catch {
+      toast('No se pudo copiar. Puedes usar «Más → Descargar».');
     }
   }
 
@@ -140,28 +166,62 @@
         accion: 'Ir a los datos de cuidado',
         hacer: () => document.getElementById('params-title')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
       };
-    if (tarea === 'cuidar' && actual === 2)
+    if (tarea === 'cuidar' && node.brief?.caring !== 'si' && !node.rutina?.length)
       return {
-        texto: '¿Ya la venías cuidando? Cuéntame cómo, y lo comparo con estos cuidados.',
-        accion: 'Contar cómo la cuido',
-        hacer: () => empezar('Hasta ahora la riego cada ')
+        texto: '¿Ya la venías cuidando? Márcalo en «Lo que sé de ti» y comparo lo que haces con lo que necesita.',
+        accion: 'Ir a Lo que sé de ti',
+        hacer: () => document.getElementById('data-title')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
       };
-    if (tarea === 'cuidar' && !node.pinned)
+    if (tarea === 'cuidar')
       return {
-        texto: 'Fija esta respuesta para volver a ella cuando tengas una duda.',
-        accion: 'Fijar esta respuesta',
-        icono: Pin,
-        hacer: () => togglePin(node)
+        texto: 'Copia el resumen para tenerlo a mano o mandárselo a quien la riegue cuando no estés.',
+        accion: 'Copiar el resumen',
+        icono: Copy,
+        hacer: () => copiarResumen(node)
       };
     return null;
   });
 
+  type Fila = {
+    campo: 'purpose' | 'light' | 'pets' | 'flowers' | 'leaf' | 'growth' | 'bloom' | 'caring' | 'water';
+    titulo: string;
+    actual: string;
+    opciones: { valor: string; texto: string }[];
+  };
+
   /** Se pueden cambiar los datos en la respuesta de opciones para escoger. */
-  const datosEditables = $derived((tarea === 'elegir' || tarea === 'identificar') && !!node?.candidates?.length && listas);
+  const datosEditables = $derived(
+    listas && (((tarea === 'elegir' || tarea === 'identificar') && !!node?.candidates?.length) || (tarea === 'cuidar' && !node?.reconocer))
+  );
 
   const filasDatos = $derived.by(() => {
     if (!node) return [];
     const b = node.brief ?? {};
+    if (tarea === 'cuidar') {
+      const filas: Fila[] = [
+        {
+          campo: 'caring',
+          titulo: '¿Ya la cuidas?',
+          actual: b.caring ?? '',
+          opciones: [
+            { valor: 'si', texto: 'Sí' },
+            { valor: 'no', texto: 'No, recién llega' }
+          ]
+        }
+      ];
+      if (b.caring === 'si')
+        filas.push({
+          campo: 'water',
+          titulo: 'La riegas',
+          actual: b.water ?? '',
+          opciones: [
+            { valor: 'alto', texto: 'Cada 3 a 5 días' },
+            { valor: 'medio', texto: 'Cada 7 a 10 días' },
+            { valor: 'bajo', texto: 'Cada 2 semanas o más' }
+          ]
+        });
+      return filas;
+    }
     if (tarea === 'identificar')
       return [
         {
@@ -196,7 +256,7 @@
         }
       ];
     const purpose = b.purpose || purposeOf(node.prompt.toLowerCase(), b);
-    const filas: { campo: 'purpose' | 'light' | 'pets' | 'flowers' | 'leaf' | 'growth' | 'bloom'; titulo: string; actual: string; opciones: { valor: string; texto: string }[] }[] = [
+    const filas: Fila[] = [
       {
         campo: 'purpose',
         titulo: 'Para qué',
@@ -282,7 +342,7 @@
                   class="data-option"
                   class:on={fila.actual === o.valor}
                   aria-pressed={fila.actual === o.valor}
-                  onclick={() => fila.actual !== o.valor && updateBrief(node, { [fila.campo]: o.valor })}
+                  onclick={() => { if (fila.actual === o.valor) return; updateBrief(node, { [fila.campo]: o.valor }); ajuste.nodeId = ''; }}
                 >{o.texto}</button>
               {/each}
             </div>

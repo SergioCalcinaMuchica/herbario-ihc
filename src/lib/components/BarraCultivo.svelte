@@ -117,7 +117,7 @@
   $effect(() => {
     const goal = app.activeNodeId ? '' : app.brief.goal ?? '';
     const vacia = !app.composer.trim() || app.composer === LABEL_TEXT.no;
-    if (goal && goal !== lastGoal && (goal === 'elegir' || goal === 'identificar') && vacia) briefOpen = true;
+    if (goal && goal !== lastGoal && (goal === 'elegir' || goal === 'identificar' || goal === 'cuidar') && vacia) briefOpen = true;
     lastGoal = goal;
   });
 </script>

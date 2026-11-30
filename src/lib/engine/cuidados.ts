@@ -273,6 +273,44 @@ const GENERIC: CareProfile = {
   vigilar: "Si tienes gato o perro, confirma si la planta es tóxica antes de dejarla a su alcance.",
 };
 
+/**
+ * Lo que pide la subtarea 4.3 además de luz, riego, tierra y maceta:
+ * cómo saber cuándo regar, el abono (si necesita y cada cuánto) y los cambios según la estación.
+ */
+export interface CareExtra {
+  cuandoRegar: string;
+  abono: string;
+  abonoPorQue: string;
+  invierno: string;
+  verano: string;
+}
+
+const DEDO = "Mete un dedo en la tierra: si los primeros 2 cm están secos, riega";
+const MENSUAL = "Una vez al mes en primavera y verano";
+const MENSUAL_PQ =
+  "En primavera y verano crece y usa más alimento. En invierno casi no crece, y el abono que no usa se junta y quema las raíces.";
+
+const EXTRA: Record<string, CareExtra> = {
+  "Epipremnum aureum": { cuandoRegar: DEDO, abono: MENSUAL, abonoPorQue: MENSUAL_PQ, invierno: "Riégala más o menos la mitad de seguido y no la abones.", verano: "Si hace calor, riégala un poco más seguido y abónala una vez al mes." },
+  "Monstera deliciosa": { cuandoRegar: "Mete un dedo hasta la mitad de la tierra: si está seca, riega", abono: MENSUAL, abonoPorQue: MENSUAL_PQ, invierno: "Riégala cada dos semanas y no la abones.", verano: "Es cuando más crece: riégala cada semana y abónala una vez al mes." },
+  "Monstera adansonii": { cuandoRegar: DEDO, abono: MENSUAL, abonoPorQue: MENSUAL_PQ, invierno: "Riégala cada 10 a 14 días y no la abones.", verano: "Riégala cada semana y abónala una vez al mes." },
+  "Thaumatophyllum bipinnatifidum": { cuandoRegar: "Mete un dedo en la tierra: si los primeros 3 cm están secos, riega", abono: MENSUAL, abonoPorQue: MENSUAL_PQ, invierno: "Riégala cada dos semanas y no la abones.", verano: "Riégala cada semana y protégela del sol del mediodía." },
+  "Dracaena trifasciata": { cuandoRegar: "Riega solo cuando toda la tierra esté seca", abono: "Dos o tres veces al año, en primavera y verano", abonoPorQue: "Crece lento y necesita poco alimento. El abono de más le daña las raíces.", invierno: "Riégala una vez al mes.", verano: "Riégala cada dos o tres semanas." },
+  "Calathea orbifolia": { cuandoRegar: "Toca la tierra: debe estar apenas húmeda, nunca seca del todo", abono: "Una vez al mes en primavera y verano, con la mitad de abono", abonoPorQue: "Sus raíces son delicadas, y el abono fuerte le quema las puntas de las hojas.", invierno: "Riégala un poco menos y aléjala de la calefacción, que seca el aire.", verano: "Riégala más seguido y pon un plato con piedras y agua cerca, para que el aire no esté seco." },
+  "Anthurium andraeanum": { cuandoRegar: DEDO, abono: "Cada dos semanas en primavera y verano", abonoPorQue: "El abono le da fuerza para sacar flores nuevas.", invierno: "Riégalo cada 10 días y no lo abones.", verano: "Riégalo cada 5 días y abónalo cada dos semanas." },
+  "Nephrolepis exaltata": { cuandoRegar: "Toca la tierra: si arriba está apenas húmeda, riega", abono: "Una vez al mes en primavera y verano, con la mitad de abono", abonoPorQue: "Crece rápido en primavera y verano, pero sus raíces finas se queman con abono fuerte.", invierno: "Riégalo cada semana y aléjalo de la calefacción.", verano: "Riégalo cada 3 días y rocía sus hojas con agua." },
+  "Chlorophytum comosum": { cuandoRegar: DEDO, abono: MENSUAL, abonoPorQue: "Con alimento saca más plantitas nuevas. En invierno casi no crece y no lo necesita.", invierno: "Riégala cada 10 a 14 días.", verano: "Riégala cada semana." },
+  Phalaenopsis: { cuandoRegar: "Riega cuando las raíces se vean plateadas y no verdes", abono: "Cada dos semanas, con abono para orquídeas", abonoPorQue: "Sus raíces casi no tienen tierra de donde sacar alimento, por eso usa un abono especial y suave.", invierno: "Riégala cada dos semanas.", verano: "Riégala cada semana." },
+};
+
+const EXTRA_GENERAL: CareExtra = {
+  cuandoRegar: DEDO,
+  abono: MENSUAL,
+  abonoPorQue: MENSUAL_PQ,
+  invierno: "Riégala menos y no la abones, porque casi no crece.",
+  verano: "Si hace calor, riégala un poco más seguido.",
+};
+
 /** Ficha de cuidados de una especie, o null si no la conocemos. */
 export function careFor(species: string): CareProfile | null {
   return CARE[species] ?? null;
@@ -282,6 +320,19 @@ export function careOrGeneric(species: string): CareProfile {
   return careFor(species) ?? GENERIC;
 }
 
+export function careExtra(species: string): CareExtra {
+  return EXTRA[species] ?? EXTRA_GENERAL;
+}
+
+/** Cada cuántos días se riega, leído del dato de riego («Cada 7 a 10 días», «Cada 2 a 3 semanas»). */
+export function diasDeRiego(p: CareProfile): [number, number] {
+  const nums = (p.riego.match(/\d+/g) ?? []).map(Number);
+  const factor = /semana/.test(p.riego) ? 7 : 1;
+  if (!nums.length) return /semana/.test(p.riego) ? [7, 7] : [7, 10];
+  return [nums[0] * factor, (nums[1] ?? nums[0]) * factor];
+}
+
+
 /** Datos de cuidado para mostrar como parámetros. */
 export function careParams(p: CareProfile) {
   return [
@@ -290,5 +341,20 @@ export function careParams(p: CareProfile) {
     { label: "Tierra", value: p.tierra },
     { label: "Maceta", value: p.maceta },
     { label: "Mascotas", value: p.mascotas },
+  ];
+}
+
+/** Datos de cuidado completos de la tarea 4: los de siempre más cuándo regar y el abono. */
+export function careParamsFull(p: CareProfile, species: string) {
+  const e = careExtra(species);
+  const base = careParams(p);
+  return [
+    base[0],
+    base[1],
+    { label: "Cuándo regar", value: e.cuandoRegar },
+    base[2],
+    base[3],
+    { label: "Abono", value: e.abono },
+    base[4],
   ];
 }

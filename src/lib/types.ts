@@ -18,6 +18,10 @@ export interface Brief {
   purpose?: 'decorar' | 'regalar' | 'cocinar' | '';
   /** Si la planta para regalar debe tener flores (subtarea 1.1.2.2). */
   flowers?: 'si' | 'no' | '';
+  /** Cuidados: qué planta es (nombre científico). */
+  plant?: string;
+  /** Cuidados: si ya la está cuidando (decide si se hace la subtarea 4.5). */
+  caring?: 'si' | 'no' | '';
   /** Identificar: si tiene etiqueta con su nombre (subtarea 3.2.1). */
   label?: 'si' | 'no' | '';
   /** Identificar: cómo son sus hojas (3.1.1). */
@@ -89,6 +93,15 @@ export interface Candidate {
   probable?: boolean;
 }
 
+/** Un cuidado que el usuario ya hace, comparado con lo que necesita la planta. */
+export interface Rutina {
+  dato: string;
+  haces: string;
+  necesita: string;
+  ok: boolean;
+  cambio: string;
+}
+
 /** Un dato que dio el usuario y por qué importa al escoger una planta. */
 export interface Criterio {
   dato: string;
@@ -120,6 +133,8 @@ export interface KnowledgeNode {
   candidates?: Candidate[];
   /** Plantas que la IA descartó al escoger, con su motivo. */
   descartes?: Descarte[];
+  /** Cuidados: lo que hace el usuario comparado con lo que necesita la planta (subtarea 4.5). */
+  rutina?: Rutina[];
   /** «Tu lista corta»: plantas que el usuario marcó con «Me interesa». */
   shortlist?: Candidate[];
   /** «Lo que tuve en cuenta»: cada dato del usuario y por qué importa al escoger. */

@@ -1,5 +1,5 @@
 import type { Branch, Brief, Candidate, Card, Criterio, Descarte } from "../types";
-import { detectBrief } from "../brief";
+import { detectBrief, PLANTAS_CUIDADO } from "../brief";
 import { FLOWERS, HERBS, LOW_LIGHT, SAFE, SAFE_SUN, SUN } from "../data/candidates";
 import { SORPRESAS } from "../data/reconocer";
 
@@ -370,7 +370,7 @@ export function briefSummary(brief: Brief | undefined): string[] {
       elegir: "Escoger una planta",
       identificar: "Identificar una planta",
       diagnosticar: "Diagnosticar",
-      cuidar: "Cuidar",
+      cuidar: "Conocer sus cuidados",
     } as Record<string, string>
   )[brief.goal ?? ""];
   const light = (
@@ -426,6 +426,8 @@ export function briefSummary(brief: Brief | undefined): string[] {
     { si: "Con flores", no: "Solo hojas" } as Record<string, string>
   )[brief.flowers ?? ""];
   const label = ({ si: "Con etiqueta", no: "Sin etiqueta" } as Record<string, string>)[brief.label ?? ""];
+  const plant = PLANTAS_CUIDADO.find((p) => p.valor === brief.plant)?.texto ?? "";
+  const caring = ({ si: "Ya la cuidas", no: "Recién llega" } as Record<string, string>)[brief.caring ?? ""];
   const leaf = (
     { agujeros: "Hojas con agujeros", gruesas: "Hojas gruesas", largas: "Hojas largas", corazon: "Hojas de corazón" } as Record<string, string>
   )[brief.leaf ?? ""];
@@ -433,7 +435,7 @@ export function briefSummary(brief: Brief | undefined): string[] {
     { cuelga: "Cuelga o trepa", derecha: "Sale derecha", roseta: "Forma una rosa" } as Record<string, string>
   )[brief.growth ?? ""];
   const bloom = ({ si: "Con flores", no: "Sin flores" } as Record<string, string>)[brief.bloom ?? ""];
-  [goal, purpose, flowers, label, leaf, growth, bloom, light, water, drain, pets, space, since, recent].forEach(
+  [goal, plant, caring, purpose, flowers, label, leaf, growth, bloom, light, water, drain, pets, space, since, recent].forEach(
     (v) => v && out.push(v),
   );
   return out;

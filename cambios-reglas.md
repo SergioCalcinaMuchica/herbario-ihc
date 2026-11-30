@@ -516,3 +516,24 @@ Reglas tomadas de `documentacion/reglas.typ` (Johnson, *Designing with the Mind 
 - En el panel, los pasos son los del análisis (revisar la etiqueta, contar cómo es, comparar con tu planta y decidir el nombre).
 - "Lo que sé de ti" permite cambiar las hojas, cómo crece y las flores, y las opciones se actualizan (7.9).
 - Al identificar son hasta cuatro preguntas, porque la primera es la de la etiqueta.
+
+## Tarea "Conocer sus cuidados" según el análisis de tareas
+
+### Reglas 1.1, 1.2, 4.3, 7.6 y 7.9
+
+**Pantalla.** Entrada, preguntas de la caja de escritura, respuesta de cuidados y panel derecho.
+
+**Problema.**
+- La interfaz escribía por el usuario al entrar ("Tengo un potos. ¿Cuánta luz y cuánto riego necesita?") (1.1).
+- Sus preguntas eran de diagnóstico (luz, riego, agujeros de la maceta, abono reciente) y no seguían el Plan 4 (7.6).
+- Faltaban cuidados de la subtarea 4.3: cómo saber cuándo regar, el abono y los cambios según la estación (1.2).
+- La comparación con lo que el usuario ya hacía (4.5) era solo una sugerencia.
+- No había forma de contrastar un consejo recibido de otra persona (4.2), ni de guardar un resumen (4.6).
+
+**Cambio.**
+- Al entrar, la caja queda vacía y la IA pregunta "¿Qué planta es?", con las plantas que conoce. "No sé cuál es" lleva a "Identificar una planta" (Plan 0).
+- Después pregunta "¿Ya la estás cuidando?" y, si dice que sí, "¿Cada cuánto la riegas ahora?".
+- La respuesta suma los datos "Cuándo regar" (por ejemplo, "Mete un dedo en la tierra: si los primeros 2 cm están secos, riega") y "Abono", y la sección "En invierno y en verano".
+- Si ya la cuida, "Lo que haces y lo que necesita" compara su riego con el que necesita la planta, con un visto si está bien o un aviso si debe cambiar (4.3), y ese cambio pasa a ser el primer paso de "Qué hacer".
+- En el menú "Preguntar" de cada dato está "Me dijeron otra cosa". El usuario escribe el consejo y la IA le dice si sirve para esta planta y por qué.
+- En el panel, los pasos son los del Plan 4 (comparar con lo que haces solo aparece si ya la cuida). "Lo que sé de ti" permite cambiar si ya la cuida y cada cuánto la riega (7.9), y "Lo que sigue" ofrece "Copiar el resumen" con los datos, la estación y los cambios.

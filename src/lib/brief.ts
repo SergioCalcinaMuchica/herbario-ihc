@@ -63,6 +63,12 @@ export function detectBrief(input: string): Partial<Brief> {
   if (/poco espacio|pequeñ|escritorio|estante|balc[óo]n/.test(t)) out.space = 'pequeno';
   else if (/espacio amplio|sal[óo]n|terraza|patio/.test(t)) out.space = 'amplio';
 
+  const planta = PLANTAS_CUIDADO.find((p) => p.re.test(t));
+  if (planta) out.plant = planta.valor;
+
+  if (/ya la (estoy )?cuid|desde hace/.test(t)) out.caring = 'si';
+  else if (/reci[ée]n (llega|la compr)/.test(t)) out.caring = 'no';
+
   if (/regal/.test(t)) out.purpose = 'regalar';
   else if (/cocin|\bté\b|hierba|arom[áa]tica/.test(t)) out.purpose = 'cocinar';
   else if (/decor/.test(t)) out.purpose = 'decorar';
@@ -301,6 +307,67 @@ const FLOWERS_Q: BriefQuestion = {
   detail: 'Si quieres flores, te muestro plantas con flor.'
 };
 
+// Preguntas de «Conocer sus cuidados», en el orden del Plan 4 del análisis de tareas.
+
+/** Plantas que se ofrecen en «¿Qué planta es?», con cómo se reconocen en un mensaje. */
+export const PLANTAS_CUIDADO = [
+  { valor: 'Epipremnum aureum', texto: 'Potos', re: /potos/ },
+  { valor: 'Monstera deliciosa', texto: 'Monstera', re: /monstera(?! adansonii)/ },
+  { valor: 'Dracaena trifasciata', texto: 'Sansevieria', re: /sansevieria/ },
+  { valor: 'Chlorophytum comosum', texto: 'Cinta', re: /\bcinta\b|malamadre/ },
+  { valor: 'Phalaenopsis', texto: 'Orquídea', re: /orqu[íi]dea|phalaenopsis/ },
+  { valor: 'Nephrolepis exaltata', texto: 'Helecho', re: /helecho/ }
+];
+
+const PLANT_Q: BriefQuestion = {
+  id: 'plant',
+  target: 'plant',
+  title: '¿Qué planta es?',
+  help: 'Cada planta necesita cuidados distintos. Si no sabes cuál es, te ayudo a identificarla primero.',
+  chip: 'Planta',
+  options: [
+    ...PLANTAS_CUIDADO.map((p) => ({ label: p.texto, value: p.valor })),
+    { label: 'No sé cuál es', value: 'nose', hint: 'Te ayudo a identificarla' }
+  ],
+  assumption: 'Es una planta de interior de hojas verdes.',
+  detail: 'Si me dices qué planta es, te doy sus cuidados exactos.'
+};
+
+const CARING_Q: BriefQuestion = {
+  id: 'caring',
+  target: 'caring',
+  title: '¿Ya la estás cuidando?',
+  help: 'Si ya la cuidas, comparo lo que haces con lo que necesita.',
+  chip: 'Ya la cuidas',
+  options: [
+    { label: 'Sí, desde hace un tiempo', value: 'si' },
+    { label: 'No, recién llega', value: 'no' }
+  ],
+  assumption: 'La planta recién llega.',
+  detail: 'Si ya la cuidas, puedo decirte qué cambiar.'
+};
+
+const WATER_NOW: BriefQuestion = {
+  id: 'water_now',
+  target: 'water',
+  title: '¿Cada cuánto la riegas ahora?',
+  help: 'Así veo si tienes que cambiar algo.',
+  chip: 'Riego',
+  options: [
+    { label: 'Cada 3 a 5 días', value: 'alto' },
+    { label: 'Cada 7 a 10 días', value: 'medio' },
+    { label: 'Cada 2 semanas o más', value: 'bajo' }
+  ],
+  assumption: 'La riegas más o menos cada semana.',
+  detail: 'Si riegas mucho más o mucho menos, te diré qué cambiar.'
+};
+
+/** Frases que se escriben en la caja al responder. El mensaje sigue siendo del usuario. */
+export const CARE_TEXT = {
+  caring: { si: 'Ya la estoy cuidando.', no: 'Recién llega a mi casa.' } as Record<string, string>,
+  water: { alto: 'La riego cada 3 a 5 días.', medio: 'La riego cada 7 a 10 días.', bajo: 'La riego cada 2 semanas o más.' } as Record<string, string>
+};
+
 // Preguntas de «Identificar una planta», en el orden del Plan 3 del análisis de tareas.
 
 const LABEL_Q: BriefQuestion = {
@@ -385,8 +452,8 @@ function isAnswered(question: BriefQuestion, brief: Brief): boolean {
  * Solo devuelve las que el mensaje no responde ya.
  */
 export function questionsFor(input: string, brief: Brief = {}): BriefQuestion[] {
-  // Al entrar por «Escoger» o «Identificar», la IA pregunta aunque la caja esté vacía.
-  if (input.trim().length < 4 && brief.goal !== 'elegir' && brief.goal !== 'identificar') return [];
+  // Al entrar por una de las tres tareas, la IA pregunta aunque la caja esté vacía.
+  if (input.trim().length < 4 && brief.goal !== 'elegir' && brief.goal !== 'identificar' && brief.goal !== 'cuidar') return [];
 
   const detected = detectBrief(input);
   const answered: Brief = { ...detected, ...brief };
@@ -403,7 +470,9 @@ export function questionsFor(input: string, brief: Brief = {}): BriefQuestion[] 
     out.push(LABEL_Q);
     if (answered.label !== 'si') out.push(LEAF_Q, GROWTH_Q, BLOOM_Q);
   } else if (goal === 'cuidar') {
-    out.push(LIGHT, WATER, DRAINAGE, RECENT);
+    // Plan 4: qué planta es; si ya la cuida, cada cuánto la riega, para comparar (4.5).
+    out.push(PLANT_Q, CARING_Q);
+    if (answered.caring === 'si') out.push(WATER_NOW);
   } else if (goal === 'elegir') {
     // Plan 1: primero el propósito. Si es para regalar, la casa es de otra persona
     // y no se pregunta por el espacio; solo si debe tener flores.

@@ -3,14 +3,14 @@
 // y la misma ficha cambia en su lugar en vez de abrir un mensaje nuevo.
 import type { Candidate, KnowledgeNode, Param } from "../types";
 import { FLOWERS, LOW_LIGHT, SAFE, SAFE_SUN, SUN } from "../data/candidates";
-import { careFor } from "./cuidados";
+import { careExtra, careFor, careOrGeneric, diasDeRiego } from "./cuidados";
 
 export interface Opcion {
   id: string;
   label: string;
 }
 
-type Kind = "luz" | "riego" | "tierra" | "maceta" | "mascotas";
+type Kind = "luz" | "riego" | "tierra" | "maceta" | "mascotas" | "abono";
 
 function kindOf(label: string): Kind | null {
   const l = label.toLowerCase();
@@ -19,6 +19,7 @@ function kindOf(label: string): Kind | null {
   if (/tierra|sustrato/.test(l)) return "tierra";
   if (/maceta|drenaje/.test(l)) return "maceta";
   if (/mascota/.test(l)) return "mascotas";
+  if (/abono/.test(l)) return "abono";
   return null;
 }
 
@@ -45,12 +46,19 @@ const PARAM_OPTIONS: Record<Kind, Opcion[]> = {
     { id: "porque", label: "¿Por qué?" },
     { id: "gato", label: "Tengo un gato que muerde las plantas" },
   ],
+  abono: [
+    { id: "porque", label: "¿Por qué?" },
+    { id: "cual", label: "¿Qué abono uso?" },
+  ],
 };
+
+/** Subtarea 4.2: contrastar lo que le dijeron al usuario (el vendedor, la familia) con lo que necesita la planta. */
+const DIJERON: Opcion = { id: "dijeron", label: "Me dijeron otra cosa" };
 
 /** Opciones que se ofrecen al tocar un dato de cuidado. */
 export function paramOptions(p: Param): Opcion[] {
   const kind = kindOf(p.label);
-  return kind ? PARAM_OPTIONS[kind] : [];
+  return kind ? [...PARAM_OPTIONS[kind], DIJERON] : [];
 }
 
 function addStep(node: KnowledgeNode, step: string) {
@@ -67,7 +75,15 @@ export function applyParamOption(node: KnowledgeNode, index: number, optionId: s
 
   // Si conocemos la planta, «¿Por qué?» da la razón propia de esa planta.
   const care = careFor(node.species);
-  if (kind && optionId === "porque" && care) {
+  if (kind === "abono" && optionId === "porque") {
+    p.note = careExtra(node.species).abonoPorQue;
+    return;
+  }
+  if (kind === "abono" && optionId === "cual") {
+    p.note = "Uno líquido para plantas de interior, que venden en viveros. Úsalo con la mitad de lo que dice el envase, mezclado en el agua de riego.";
+    return;
+  }
+  if (kind && kind !== "abono" && optionId === "porque" && care) {
     p.note = care.porQue[kind];
     return;
   }
@@ -122,6 +138,55 @@ export function applyParamOption(node: KnowledgeNode, index: number, optionId: s
     }
   }
   p.note = note;
+}
+
+/**
+ * «Me dijeron otra cosa»: el usuario escribe el consejo que recibió y la IA dice si sirve
+ * para esta planta y por qué. La IA es simulada, así que solo reconoce números de días y
+ * palabras como «sol» o «sombra»; si no entiende el consejo, lo dice.
+ */
+const minus = (s: string) => s[0].toLowerCase() + s.slice(1);
+
+export function applyAdvice(node: KnowledgeNode, index: number, consejo: string) {
+  const p = node.params[index];
+  const kind = kindOf(p.label);
+  const t = consejo.toLowerCase();
+  const care = careOrGeneric(node.species);
+  const dijiste = `Te dijeron: «${consejo.trim()}». `;
+  let note = "";
+
+  if (kind === "riego") {
+    const [min, max] = diasDeRiego(care);
+    const num = t.match(/(\d+)/);
+    const dias = /todos los d[ií]as|diari|cada d[ií]a/.test(t) ? 1 : num ? Number(num[1]) * (/semana/.test(t) ? 7 : 1) : /semana/.test(t) ? 7 : null;
+    if (dias === null)
+      note = `No sé cada cuánto dice ese consejo. Lo seguro para esta planta es regarla ${care.riego.toLowerCase()}, cuando la tierra esté seca arriba.`;
+    else if (dias < min - 1)
+      note = `Para esta planta es demasiada agua. Necesita riego ${care.riego.toLowerCase()}; si la riegas más seguido, la tierra no se seca y las raíces se pudren.`;
+    else if (dias > max + 2)
+      note = `Para esta planta es poca agua. Necesita riego ${care.riego.toLowerCase()}; si esperas tanto, la tierra se seca demasiado.`;
+    else note = `Ese consejo coincide con lo que necesita: riego ${care.riego.toLowerCase()}.`;
+  } else if (kind === "luz") {
+    const pideSol = /\bsol\b/.test(t) && !/sin sol|no le d[ée] el sol|sombra/.test(t);
+    const pideSombra = /sombra|oscur|poca luz|sin luz|sin sol/.test(t);
+    const aguantaSol = /\bsol\b/.test(care.luz.toLowerCase()) && !/sin sol/.test(care.luz.toLowerCase());
+    const aguantaPoca = /poca/.test(care.luz.toLowerCase());
+    if (pideSol && !aguantaSol) note = `Para esta planta no, porque ${minus(care.porQue.luz)}`;
+    else if (pideSombra && !aguantaPoca) note = `Para esta planta no: con poca luz crece débil y pierde color. Necesita luz ${care.luz.toLowerCase()}.`;
+    else if (pideSol || pideSombra) note = `Ese consejo le sirve. ${care.porQue.luz}`;
+    else note = `No estoy seguro de qué dice ese consejo sobre la luz. Lo que funciona para esta planta: ${care.luz.toLowerCase()}. ${care.porQue.luz}`;
+  } else if (kind === "abono") {
+    const mucho = /cada semana|semanal|todos los|mucho|cada riego/.test(t);
+    const nunca = /nunca|no necesita|no hace falta/.test(t);
+    const e = careExtra(node.species);
+    if (mucho) note = `Es demasiado abono. Lo que necesita es: ${e.abono.toLowerCase()}. El abono de más se junta en la tierra y quema las raíces.`;
+    else if (nunca) note = `Puede vivir sin abono, pero crece más lento y con hojas más pequeñas. Lo ideal: ${e.abono.toLowerCase()}.`;
+    else note = `Lo que necesita esta planta: ${e.abono.toLowerCase()}. ${e.abonoPorQue}`;
+  } else if (kind) {
+    const porque = care.porQue[kind];
+    note = `Para esta planta lo que funciona es: ${p.value.toLowerCase()}. ${porque} Si quien te lo dijo conoce tu planta, pregúntale por qué; a veces el consejo es para otra planta.`;
+  }
+  p.note = dijiste + note;
 }
 
 /* ---------- Plantas candidatas ---------- */

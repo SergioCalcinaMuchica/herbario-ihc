@@ -802,3 +802,28 @@
   font-size: 11.5px;
   font-weight: 600;
 }
+
+/* «Lo que haces y lo que necesita» (subtarea 4.5). */
+.rutina { margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--line); }
+.rutina h2 {
+  margin: 0 0 8px;
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.rutina-row { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; font-size: 15px; line-height: 1.5; color: var(--ink-soft); }
+.rutina-icon { margin-top: 3px; color: var(--olive-dark); }
+.rutina-row.warn .rutina-icon { color: var(--ochre); }
+.rutina-row strong { color: var(--ink); }
+.rutina-cambio { display: block; font-weight: 600; color: var(--ink); }
+
+/* «Me dijeron otra cosa»: campo dentro del dato. */
+.advice { grid-column: 1 / -1; display: grid; gap: 5px; margin-top: 6px; }
+.advice label { font-size: 12px; font-weight: 600; color: var(--ink-soft); }
+.advice input { min-width: 0; padding: 7px 9px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--panel-bright); font: inherit; font-size: 13px; }
+.advice input:focus { outline: none; border-color: var(--moss-mid); }
+.advice-actions { display: flex; gap: 6px; }
+.param:has(.advice) { grid-column: 1 / -1; }

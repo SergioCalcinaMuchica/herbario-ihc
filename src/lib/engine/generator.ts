@@ -1,4 +1,4 @@
-import type { Branch, Brief, Candidate, Card, Criterio, Descarte, Term } from "../types";
+import type { Branch, Brief, Candidate, Card, Criterio, Descarte, Rutina, Term } from "../types";
 import { card, POR_QUE, VIGILAR } from "../data/factory";
 import {
   criteriaFor,
@@ -7,7 +7,7 @@ import {
   selectionConstraints,
   selectionSet,
 } from "./context";
-import { careFor, careOrGeneric, careParams } from "./cuidados";
+import { careExtra, careFor, careOrGeneric, careParams, careParamsFull, diasDeRiego } from "./cuidados";
 import { confirmContent, identifyContent } from "./identificar";
 
 export interface Generated {
@@ -22,26 +22,55 @@ export interface Generated {
   candidates?: Candidate[];
   descartes?: Descarte[];
   criterios?: Criterio[];
+  rutina?: Rutina[];
   /** «Es una …» o «Cómo reconocer …»: la planta ya decidida. */
   reconocer?: { name: string; scientific: string };
   /** Título de la respuesta cuando la tarea lo define. */
   title?: string;
 }
 
-/** Respuesta de la tarea «Conocer sus cuidados»: luz, riego, tierra y maceta, con su porqué. */
-function careContent(species: string): Generated {
+const RIEGO_USUARIO: Record<string, { texto: string; dias: number }> = {
+  alto: { texto: "Cada 3 a 5 días", dias: 4 },
+  medio: { texto: "Cada 7 a 10 días", dias: 8.5 },
+  bajo: { texto: "Cada 2 semanas o más", dias: 15 },
+};
+
+/** Respuesta de la tarea «Conocer sus cuidados» (4.3), con su porqué (4.4) y, si ya la cuida, la comparación con su rutina (4.5). */
+function careContent(species: string, brief: Brief = {}): Generated {
   const p = careOrGeneric(species);
+  const e = careExtra(species);
   const known = careFor(species) !== null;
+
+  const rutina: Rutina[] = [];
+  let actions = p.actions;
+  const actual = brief.caring === "si" && brief.water ? RIEGO_USUARIO[brief.water] : null;
+  if (actual && known) {
+    const [min, max] = diasDeRiego(p);
+    const ok = actual.dias >= min - 1 && actual.dias <= max + 2;
+    const cambio = ok
+      ? "Sigue así: es lo que necesita."
+      : actual.dias < min
+        ? "Riégala menos seguido: con la tierra siempre mojada, las raíces se pudren."
+        : "Riégala más seguido: la tierra se seca demasiado y las hojas se arrugan.";
+    rutina.push({ dato: "Riego", haces: actual.texto, necesita: p.riego, ok, cambio });
+    // Si debe cambiar algo, ese cambio es el primer paso de «Qué hacer».
+    if (!ok) actions = [`Riégala ${p.riego.toLowerCase()} en lugar de ${actual.texto.toLowerCase()}`, ...p.actions.slice(0, 2)];
+  }
+
   return {
     title: p.title,
     species,
     milestones: ["Luz y riego", "Tierra y maceta", "Por qué"],
     esencia: p.esencia,
     terms: [],
-    actions: p.actions,
-    params: careParams(p),
-    // El porqué de cada dato está en «Preguntar → ¿Por qué?» de ese dato; aquí solo queda qué vigilar.
-    sections: [VIGILAR(p.vigilar)],
+    actions,
+    params: careParamsFull(p, species),
+    // El porqué de cada dato está en «Preguntar → ¿Por qué?» de ese dato.
+    sections: [
+      { title: "En invierno y en verano", body: `En invierno, ${e.invierno[0].toLowerCase()}${e.invierno.slice(1)} En verano, ${e.verano[0].toLowerCase()}${e.verano.slice(1)}` },
+      VIGILAR(p.vigilar),
+    ],
+    rutina: rutina.length ? rutina : undefined,
     cards: known
       ? [card("supuesto", "La planta está en interior", { confidence: "media" })]
       : [
@@ -156,7 +185,7 @@ export function buildContent(
     };
   }
 
-  if (brief.goal === "cuidar") return careContent(base.species);
+  if (brief.goal === "cuidar") return careContent(brief.plant || base.species, brief);
 
   if (/amarill|cloros|mancha|hoja|bicho|pulg|araña/.test(t)) {
     if (/bicho|pulg|araña/.test(t)) {
@@ -484,7 +513,7 @@ export function buildContent(
   }
 
   if (/cuid/.test(t) || (careFor(base.species) && /luz|riego|regar|necesita/.test(t))) {
-    return careContent(base.species);
+    return careContent(brief.plant || base.species, brief);
   }
 
   if (/riego|agua|regar|humedad/.test(t)) {
