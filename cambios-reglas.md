@@ -537,3 +537,11 @@ Reglas tomadas de `documentacion/reglas.typ` (Johnson, *Designing with the Mind 
 - Si ya la cuida, "Lo que haces y lo que necesita" compara su riego con el que necesita la planta, con un visto si está bien o un aviso si debe cambiar (4.3), y ese cambio pasa a ser el primer paso de "Qué hacer".
 - En el menú "Preguntar" de cada dato está "Me dijeron otra cosa". El usuario escribe el consejo y la IA le dice si sirve para esta planta y por qué.
 - En el panel, los pasos son los del Plan 4 (comparar con lo que haces solo aparece si ya la cuida). "Lo que sé de ti" permite cambiar si ya la cuida y cada cuánto la riega (7.9), y "Lo que sigue" ofrece "Copiar el resumen" con los datos, la estación y los cambios.
+
+### Arreglos: menú «Preguntar» de los datos y nombre de la conversación (reglas 2.11 y 6.6)
+
+**Pantalla.** Datos de cuidado y barra superior.
+
+**Problema.** El menú "Preguntar" de cada dato flotaba hacia abajo. En la última fila de datos lo cortaba el borde de la hoja y, como era tan angosto como el dato, sus opciones se partían en varias líneas (2.11). Además, la conversación nueva tomaba el nombre científico de la planta, como "Nephrolepis" (6.6).
+
+**Cambio.** El menú ya no flota: se abre dentro del dato, que pasa a ocupar toda la fila, con sus opciones en una línea. Así nunca lo corta un borde ni tapa otros datos. La conversación se llama con el nombre común de la planta, como "Helecho".

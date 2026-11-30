@@ -827,3 +827,25 @@
 .advice input:focus { outline: none; border-color: var(--moss-mid); }
 .advice-actions { display: flex; gap: 6px; }
 .param:has(.advice) { grid-column: 1 / -1; }
+
+/* El menú «Preguntar» de un dato no flota: se abre dentro del dato, que ocupa toda la fila.
+   Así nunca lo corta el borde de la hoja ni tapa otros datos. */
+.param:has(details[open]) { grid-column: 1 / -1; }
+.param-more .more-menu {
+  position: static;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  background: none;
+  animation: none;
+}
+.param-more .more-menu .btn {
+  width: auto;
+  border: 1px solid var(--line-strong);
+  border-radius: 99px;
+  white-space: nowrap;
+}

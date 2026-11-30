@@ -1,12 +1,12 @@
 import type { Branch, Brief, Candidate, Card, KnowledgeNode, Session } from "../types";
-import { detectBrief } from "../brief";
+import { detectBrief, PLANTAS_CUIDADO } from "../brief";
 import { card, node, uid } from "../data/factory";
 import { buildStressSession, buildTreeDemoSession } from "../data/demos";
 import { mergeGenerated, promptSpecies, titleFor } from "../engine/context";
 import { buildContent, type Generated } from "../engine/generator";
 import { careFor, careParams } from "../engine/cuidados";
 import { RECONOCER } from "../data/reconocer";
-import { confirmContent, plantaPorId, type PlantaId } from "../engine/identificar";
+import { confirmContent, PLANTAS_ID, plantaPorId, type PlantaId } from "../engine/identificar";
 import { app, setGenTimer, stopGeneration, stopTimer, streamingNode, toast } from "./state.svelte";
 import { activeBranch, activeNode, branchOf, openNode, switchSession } from "./queries";
 import { touch } from "./cards";
@@ -337,6 +337,15 @@ export function branchSuggestion(input: string): string {
   return titleFor(input);
 }
 
+/** Nombre común de una planta para nombrar la conversación («Helecho», no «Nephrolepis»). */
+function nombreComun(scientific: string): string {
+  return (
+    PLANTAS_CUIDADO.find((p) => p.valor === scientific)?.texto ??
+    PLANTAS_ID.find((p) => p.scientific === scientific)?.name ??
+    scientific.split(" ")[0]
+  );
+}
+
 export function send(
   assumptions: { text: string; detail?: string }[] = [],
   opts: { newSpecies?: string } = {},
@@ -389,7 +398,7 @@ export function send(
   if (wantsNew && !opts.newSpecies) {
     const name =
       app.newBranchName.trim() ||
-      (named ? named.split(" ")[0] : "Nueva planta");
+      (named ? nombreComun(named) : "Nueva planta");
     branch = {
       id: uid("b"),
       name,
