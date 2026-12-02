@@ -65,6 +65,8 @@
       return;
     }
     hydrateAppState();
+    // En el modo estudio, el participante empieza en la pantalla principal, sin una conversación abierta.
+    if (estudio) newConsultation();
     hydrated = true;
   });
 

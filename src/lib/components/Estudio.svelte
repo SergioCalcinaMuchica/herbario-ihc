@@ -3,7 +3,7 @@
   // Se abre solo con «?estudio=1» en la dirección. Todo se procesa y se guarda en esta computadora:
   // el video no se envía a ningún lado y los datos se pierden al cerrar, salvo que se descarguen.
   import { onDestroy, tick } from 'svelte';
-  import { activeNode, app, openNode } from '#lib/store.svelte';
+  import { activeNode, app, newConsultation, openNode } from '#lib/store.svelte';
 
   type Etapa = 'consentimiento' | 'camara' | 'calibracion' | 'validacion' | 'precision' | 'grabando' | 'resultados' | 'cerrado';
   /**
@@ -159,6 +159,8 @@
   }
 
   function grabar() {
+    // La grabación empieza siempre en la pantalla principal, como si se pulsara «+ Nueva».
+    newConsultation();
     wg.showVideoPreview(false).showPredictionPoints(false);
     muestras = [];
     eventos = [];
