@@ -429,6 +429,49 @@ const BLOOM_Q: BriefQuestion = {
   detail: 'Si tiene flores, las plantas posibles cambian.'
 };
 
+// Subtarea 1.2.1: medir el espacio disponible. Antes la IA lo suponía siempre.
+const SPACE_Q: BriefQuestion = {
+  id: 'space_escoger',
+  target: 'space',
+  title: '¿Cuánto espacio hay donde irá?',
+  help: 'Algunas plantas que se venden pequeñas crecen hasta más de un metro.',
+  chip: 'Espacio',
+  options: [
+    { label: 'Poco', value: 'pequeno', hint: 'Una mesa o un estante' },
+    { label: 'Mediano', value: 'mediano', hint: 'Un rincón del piso' },
+    { label: 'Mucho', value: 'amplio', hint: 'Un rincón grande o una terraza' }
+  ],
+  assumption: 'El espacio admite una maceta de hasta 20 cm de diámetro.',
+  detail: 'Si tienes más o menos espacio, las opciones cambian.'
+};
+
+/**
+ * Frase que se agrega a la caja al responder cada pregunta, igual en las tres tareas.
+ * Así el mensaje se va armando con las respuestas y sigue siendo del usuario, que lo puede editar.
+ */
+export const ANSWER_TEXT: Record<string, Record<string, string>> = {
+  light: {
+    sol: 'Al lugar le llega sol directo varias horas.',
+    indirecta: 'Al lugar le llega sol solo un rato.',
+    poca: 'Al lugar no le llega el sol.'
+  },
+  pets: { mascotas: 'Tengo gatos o perros.', sin_mascotas: 'No tengo mascotas.' },
+  space: {
+    pequeno: 'Tengo poco espacio, como una mesa o un estante.',
+    mediano: 'Tengo un rincón mediano en el piso.',
+    amplio: 'Tengo bastante espacio.'
+  },
+  flowers: { si: 'Quiero que tenga flores.', no: 'Me basta con que tenga hojas.' },
+  leaf: {
+    agujeros: 'Sus hojas son grandes y con agujeros.',
+    gruesas: 'Sus hojas son gruesas, como de goma.',
+    largas: 'Sus hojas son largas y delgadas.',
+    corazon: 'Sus hojas tienen forma de corazón.'
+  },
+  growth: { cuelga: 'Cuelga o trepa.', derecha: 'Sale derecha de la tierra.', roseta: 'Forma una rosa baja.' },
+  bloom: { si: 'Ahora tiene flores.', no: 'Ahora no tiene flores.' }
+};
+
 /** Frases que se escriben en la caja al responder si tiene etiqueta. El mensaje sigue siendo del usuario. */
 export const LABEL_TEXT: Record<string, string> = {
   si: 'Quiero saber qué planta tengo. Tiene una etiqueta que dice: ',
@@ -479,7 +522,7 @@ export function questionsFor(input: string, brief: Brief = {}): BriefQuestion[] 
     const purpose = answered.purpose || (/regal/i.test(input) ? 'regalar' : '');
     out.push(PURPOSE);
     if (purpose === 'regalar') out.push(FLOWERS_Q);
-    else out.push(SUN, PETS);
+    else out.push(SUN, PETS, SPACE_Q);
   }
 
   return out.filter((q) => !isAnswered(q, answered));

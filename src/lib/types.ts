@@ -34,7 +34,7 @@ export interface Brief {
   water?: 'bajo' | 'medio' | 'alto' | '';
   drainage?: 'si' | 'no' | 'no_se' | '';
   pets?: 'mascotas' | 'sin_mascotas' | '';
-  space?: 'pequeno' | 'amplio' | '';
+  space?: 'pequeno' | 'mediano' | 'amplio' | '';
   since?: 'menos_semana' | 'semanas' | 'meses' | '';
   recent?: 'abono' | 'trasplante' | 'nada' | '';
 }

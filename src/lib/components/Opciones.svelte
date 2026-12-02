@@ -183,7 +183,7 @@
   });
 
   type Fila = {
-    campo: 'purpose' | 'light' | 'pets' | 'flowers' | 'leaf' | 'growth' | 'bloom' | 'caring' | 'water';
+    campo: 'purpose' | 'light' | 'pets' | 'space' | 'flowers' | 'leaf' | 'growth' | 'bloom' | 'caring' | 'water';
     titulo: string;
     actual: string;
     opciones: { valor: string; texto: string }[];
@@ -297,6 +297,16 @@
           opciones: [
             { valor: 'mascotas', texto: 'Sí' },
             { valor: 'sin_mascotas', texto: 'No' }
+          ]
+        },
+        {
+          campo: 'space',
+          titulo: 'Espacio',
+          actual: b.space ?? '',
+          opciones: [
+            { valor: 'pequeno', texto: 'Poco' },
+            { valor: 'mediano', texto: 'Mediano' },
+            { valor: 'amplio', texto: 'Mucho' }
           ]
         }
       );

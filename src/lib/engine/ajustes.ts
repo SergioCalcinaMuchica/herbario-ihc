@@ -200,7 +200,7 @@ export const CAND_OPTIONS: Opcion[] = [
 const POOL: Candidate[] = [...LOW_LIGHT, ...SAFE, ...SUN, ...FLOWERS, ...SAFE_SUN];
 
 /** Tamaño más grande que dice el texto, por ejemplo 80 en «40–80 cm». */
-function maxSize(c: Candidate): number {
+export function maxSize(c: Candidate): number {
   const nums = c.size.match(/\d+(,\d+)?/g)?.map((n) => Number(n.replace(",", "."))) ?? [];
   if (!nums.length) return Infinity;
   const max = Math.max(...nums);

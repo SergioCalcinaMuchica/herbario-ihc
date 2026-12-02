@@ -2,6 +2,7 @@ import type { Branch, Brief, Candidate, Card, Criterio, Descarte } from "../type
 import { detectBrief, PLANTAS_CUIDADO } from "../brief";
 import { FLOWERS, HERBS, LOW_LIGHT, SAFE, SAFE_SUN, SUN } from "../data/candidates";
 import { SORPRESAS } from "../data/reconocer";
+import { maxSize } from "./ajustes";
 
 interface SelectionSet {
   candidates: Candidate[];
@@ -82,6 +83,11 @@ function explain(list: Candidate[], t: string, brief: Brief, purpose: string): C
       else if (c.pets === "precaucion") reasons.push({ ok: false, text: "Puede caerle mal a tu mascota si come mucho." });
       else reasons.push({ ok: false, text: "Es tóxica si tu mascota muerde sus hojas." });
     }
+    const limite = LIMITE_ESPACIO[brief.space ?? ""];
+    if (purpose !== "regalar" && limite) {
+      if (maxSize(c) <= limite) reasons.push({ ok: true, text: "Cabe en tu espacio." });
+      else reasons.push({ ok: false, text: `Puede crecer más que tu espacio: ${c.size}.` });
+    }
     if (purpose === "regalar" && c.difficulty === 1)
       reasons.push({ ok: true, text: "Es fácil de cuidar, buena para alguien que empieza." });
     if (purpose === "regalar" && brief.flowers === "si") reasons.push({ ok: true, text: "Da flores." });
@@ -149,6 +155,12 @@ export function criteriaFor(t: string, brief: Brief = {}, descartes: Descarte[] 
     if (light === 3)
       out.push({ dato: "Le llega sol directo", porque: `El sol directo quema las hojas de las plantas de sombra${como(porLuz)}. Por eso escogí plantas que lo aguantan.` });
   }
+  if (purpose !== "regalar" && brief.space === "pequeno")
+    out.push({ dato: "Poco espacio", porque: "Busqué plantas que no pasen de unos 40 cm, para que entren en una mesa o un estante." });
+  if (purpose !== "regalar" && brief.space === "mediano")
+    out.push({ dato: "Espacio mediano", porque: "Busqué plantas de hasta un metro, que entran en un rincón del piso." });
+  if (purpose !== "regalar" && brief.space === "amplio")
+    out.push({ dato: "Mucho espacio", porque: "Pude incluir plantas que crecen grandes." });
   if (wantsPets(t, brief))
     out.push({ dato: "Hay gatos o perros", porque: `Descarté las plantas que les hacen daño si muerden sus hojas${como(porMascotas)}.` });
   else if (brief.pets === "sin_mascotas")
@@ -156,10 +168,38 @@ export function criteriaFor(t: string, brief: Brief = {}, descartes: Descarte[] 
   return out;
 }
 
+/** Tamaño máximo en cm que cabe en el espacio que dijo el usuario. */
+const LIMITE_ESPACIO: Record<string, number> = { pequeno: 40, mediano: 100, amplio: Infinity };
+
+/**
+ * Si el usuario dijo cuánto espacio tiene, cambia las candidatas que no caben por otras
+ * igual de seguras y de luz parecida. Si no hay otra, la deja y su tarjeta lo avisa.
+ */
+function ajustarEspacio(list: Candidate[], brief: Brief, pets: boolean): Candidate[] {
+  const limite = LIMITE_ESPACIO[brief.space ?? ""] ?? Infinity;
+  if (limite === Infinity) return list;
+  const pool = [...LOW_LIGHT, ...SAFE, ...SUN, ...FLOWERS, ...SAFE_SUN];
+  const usadas = new Set(list.map((c) => c.name));
+  return list.map((c) => {
+    if (maxSize(c) <= limite) return c;
+    const otra = pool.find(
+      (o) =>
+        !usadas.has(o.name) &&
+        maxSize(o) <= limite &&
+        Math.abs(lightLevel(o.light) - lightLevel(c.light)) <= 0.5 &&
+        (!pets || o.pets === "segura"),
+    );
+    if (!otra) return c;
+    usadas.add(otra.name);
+    return otra;
+  });
+}
+
 export function selectionSet(t: string, brief: Brief = {}): SelectionSet {
   const purpose = purposeOf(t, brief);
   const set = pickSet(t, brief, purpose);
-  return { ...set, candidates: explain(set.candidates, t, brief, purpose) };
+  const candidates = purpose === "decorar" ? ajustarEspacio(set.candidates, brief, wantsPets(t, brief)) : set.candidates;
+  return { ...set, candidates: explain(candidates, t, brief, purpose) };
 }
 
 function pickSet(t: string, brief: Brief, purpose: string): SelectionSet {
@@ -266,20 +306,18 @@ function pickSet(t: string, brief: Brief, purpose: string): SelectionSet {
 }
 
 export function selectionConstraints(t: string, brief: Brief = {}): string[] {
+  // Lo que respondió el usuario manda sobre las palabras sueltas del mensaje.
   const out: string[] = [];
-  if (brief.light === "poca" || /poca luz|sombra|sin sol|interior/.test(t))
-    out.push("Poca luz");
-  if (
-    brief.water === "bajo" ||
-    /quincenal|15 días|dos semanas|poco riego/.test(t)
-  )
-    out.push("Riego quincenal");
+  const light =
+    brief.light ||
+    (/sol directo|solead|terraza/.test(t) ? "sol" : /poca luz|sombra|sin sol|interior/.test(t) ? "poca" : "");
+  if (light === "poca") out.push("Poca luz");
+  if (light === "sol") out.push("Sol directo");
+  if (brief.water === "bajo" || /quincenal|15 días|dos semanas|poco riego/.test(t)) out.push("Riego quincenal");
   if (wantsPets(t, brief)) out.push("Sin tóxicas para mascotas");
-  if (brief.light === "sol" || /\bsol\b|solead|terraza|balc[oó]n/.test(t))
-    out.push("Sol directo");
-  if (/flor|flore/.test(t)) out.push("Con flor");
-  if (brief.space === "pequeno" || /pequeñ|escritorio|estante|baño/.test(t))
-    out.push("Poco espacio");
+  if (brief.flowers === "si" || (!brief.flowers && /\bflor|flores/.test(t))) out.push("Con flor");
+  const space = brief.space || (/pequeñ|escritorio|estante|baño/.test(t) ? "pequeno" : "");
+  if (space === "pequeno") out.push("Poco espacio");
   return [...new Set(out)];
 }
 
@@ -319,7 +357,7 @@ export function suggestAssumptions(
   if (/amarill|mancha/.test(t) && !/semana|día|dias|mes/.test(t)) {
     out.push({ id: "tiempo", text: "El síntoma lleva menos de una semana" });
   }
-  if (isSelection(t, brief) && purposeOf(t, brief) !== "regalar") {
+  if (isSelection(t, brief) && purposeOf(t, brief) !== "regalar" && !brief.space) {
     out.push({
       id: "tamano",
       text: "El espacio admite una maceta de hasta 20 cm de diámetro",
@@ -400,7 +438,7 @@ export function briefSummary(brief: Brief | undefined): string[] {
     >
   )[brief.pets ?? ""];
   const space = (
-    { pequeno: "Espacio pequeño", amplio: "Espacio amplio" } as Record<
+    { pequeno: "Poco espacio", mediano: "Espacio mediano", amplio: "Mucho espacio" } as Record<
       string,
       string
     >

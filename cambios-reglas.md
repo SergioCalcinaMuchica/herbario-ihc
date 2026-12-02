@@ -573,3 +573,14 @@ Reglas tomadas de `documentacion/reglas.typ` (Johnson, *Designing with the Mind 
 **Problema.** La información no pasaba de una respuesta a otra. En "Cuidados de la cinta" ya no se veía por qué se escogió ni el nombre que debe decir la etiqueta, que estaban en "Cómo reconocer Cinta". Para recordarlo había que volver atrás, que es justo la debilidad de los chats que señaló la profesora.
 
 **Cambio.** Si la respuesta viene de otras sobre la misma planta, muestra una línea "Lo que ya sabes de esta planta" con lo importante de ellas. Por ejemplo, "La escogiste porque: vive con poca luz, como tu lugar" y "Etiqueta: Chlorophytum comosum", o "La identificaste: Monstera". Cada dato abre la respuesta de donde viene. Es una versión simple, mientras se define la idea de "Guardar planta".
+
+### Reglas 1.1, 1.2 y 7.6 (mensaje que se arma con las respuestas y pregunta del espacio)
+
+**Pantalla.** Preguntas de la caja de escritura en "Escoger" e "Identificar", opciones y panel derecho.
+
+**Problema.** En "Conocer sus cuidados", cada respuesta se agregaba como frase al mensaje, pero en "Escoger" e "Identificar" solo se escribía la primera, y el resto quedaba únicamente en las etiquetas de "Entiendo" (1.1). Además, al escoger nunca se preguntaba por el espacio: la IA suponía siempre "una maceta de hasta 20 cm", aunque el análisis de tareas tiene la subtarea 1.2.1, medir el espacio disponible (1.2, 7.6). Al probar apareció también un error: con la frase "Al lugar no le llega el sol", la IA leía la palabra "sol" y suponía lo contrario.
+
+**Cambio.**
+- En las tres tareas, cada respuesta se agrega como frase al mensaje. Por ejemplo: "Quiero una planta para decorar mi casa. Al lugar no le llega el sol. Tengo gatos o perros. Tengo poco espacio, como una mesa o un estante."
+- Al escoger para la casa, la IA pregunta "¿Cuánto espacio hay donde irá?" (poco, mediano o mucho). Las plantas que no caben se cambian por otras igual de seguras y de luz parecida, cada tarjeta dice si cabe en tu espacio, y "Lo que tuve en cuenta" explica el criterio. El espacio también se puede cambiar en "Lo que sé de ti". Ya no se supone el tamaño de la maceta.
+- Lo que el usuario responde siempre manda sobre las palabras sueltas del mensaje, y la IA ya no muestra como suposición la luz cuando el usuario la dijo.

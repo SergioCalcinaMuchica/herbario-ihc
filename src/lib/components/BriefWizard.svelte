@@ -5,6 +5,7 @@
     applySymptom,
     detectBrief,
     inferGoal,
+    ANSWER_TEXT,
     CARE_TEXT,
     LABEL_TEXT,
     PLANTAS_CUIDADO,
@@ -28,7 +29,8 @@
   });
   const questions = $derived(questionsFor(app.composer, app.brief));
   // Como máximo tres preguntas; al identificar son cuatro, porque la primera es la etiqueta.
-  const maxPreguntas = $derived(displayBrief.goal === 'identificar' ? 4 : 3);
+  // Al identificar se suma la etiqueta, y al escoger para la casa se suma el espacio (subtarea 1.2.1).
+  const maxPreguntas = $derived(displayBrief.goal === 'identificar' || displayBrief.goal === 'elegir' ? 4 : 3);
   const remaining = $derived(
     asked.length >= maxPreguntas
       ? []
@@ -108,6 +110,13 @@
       app.composer = [PURPOSE_TEXT[value], rest].filter(Boolean).join(' ');
     } else {
       (app.brief as Record<string, string>)[question.target] = value;
+      // Igual que en «Conocer sus cuidados»: la respuesta se agrega como frase al mensaje.
+      // Si ya había una frase de esa misma pregunta, se reemplaza.
+      const frases = ANSWER_TEXT[question.target];
+      if (frases?.[value] && (app.brief.goal === 'elegir' || app.brief.goal === 'identificar')) {
+        const sin = Object.values(frases).reduce((t, f) => t.replace(f, ''), app.composer).replace(/\s+/g, ' ').trim();
+        app.composer = `${sin} ${frases[value]}`.trim();
+      }
     }
     asked = [...asked, question.id];
     skipped = skipped.filter((q) => q.id !== question.id);

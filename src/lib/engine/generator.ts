@@ -103,8 +103,8 @@ export function buildContent(
   if (!identify && isSelection(t, brief)) {
     const set = selectionSet(t, brief);
     const cons = selectionConstraints(t, brief);
-    const sun =
-      brief.light === "sol" || /\bsol\b|solead|terraza|balc[oó]n/.test(t);
+    // Lo que respondió el usuario manda sobre las palabras sueltas («no le llega el sol» contiene «sol»).
+    const sun = brief.light ? brief.light === "sol" : /\bsol\b|solead|terraza|balc[oó]n/.test(t);
     return {
       title: "Tres opciones para escoger",
       species: "Selección",
@@ -123,15 +123,16 @@ export function buildContent(
           .map((c) =>
             card("preferencia", c, { scope: "hilo", source: "usuario" }),
           ),
-        card(
-          "supuesto",
-          sun
-            ? "El espacio recibe sol directo varias horas"
-            : "El espacio es de interior y sin sol directo",
-          {
-            confidence: "media",
-          },
-        ),
+        // Solo se supone la luz si el usuario no la dijo.
+        ...(brief.light
+          ? []
+          : [
+              card(
+                "supuesto",
+                sun ? "El espacio recibe sol directo varias horas" : "El espacio es de interior y sin sol directo",
+                { confidence: "media" },
+              ),
+            ]),
       ],
       milestones: ["Candidatas", "Encaje", "Comparación"],
       candidates: set.candidates,
