@@ -864,3 +864,16 @@
   text-align: left;
 }
 .sabido-item:hover { border-color: var(--olive); background: var(--olive-soft); color: var(--olive-dark); }
+
+/* «¿Ninguna es tu planta?» (Plan 3: observar más o consultar otra fuente). */
+.ninguna { margin-top: 18px; padding: 14px 16px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--panel-2); }
+.ninguna h2 { font-family: var(--sans); font-size: 15px; font-weight: 700; }
+.ninguna-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.ninguna-actions .btn.on { border-color: var(--olive); background: var(--olive-soft); color: var(--olive-dark); }
+.ninguna-actions .btn svg { color: var(--moss); }
+.ninguna-panel { margin-top: 12px; display: grid; gap: 8px; font-size: 14px; line-height: 1.5; color: var(--ink-soft); }
+.ninguna-panel strong { color: var(--ink); font-size: 15px; }
+.ninguna-answers { display: flex; gap: 6px; }
+.ninguna-panel blockquote { margin: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel-bright); color: var(--ink); }
+.ninguna-panel > .btn { justify-self: start; }
+.ninguna .volver { margin-top: 10px; }

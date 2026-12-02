@@ -584,3 +584,18 @@ Reglas tomadas de `documentacion/reglas.typ` (Johnson, *Designing with the Mind 
 - En las tres tareas, cada respuesta se agrega como frase al mensaje. Por ejemplo: "Quiero una planta para decorar mi casa. Al lugar no le llega el sol. Tengo gatos o perros. Tengo poco espacio, como una mesa o un estante."
 - Al escoger para la casa, la IA pregunta "¿Cuánto espacio hay donde irá?" (poco, mediano o mucho). Las plantas que no caben se cambian por otras igual de seguras y de luz parecida, cada tarjeta dice si cabe en tu espacio, y "Lo que tuve en cuenta" explica el criterio. El espacio también se puede cambiar en "Lo que sé de ti". Ya no se supone el tamaño de la maceta.
 - Lo que el usuario responde siempre manda sobre las palabras sueltas del mensaje, y la IA ya no muestra como suposición la luz cuando el usuario la dijo.
+
+### Reglas 1.2 y 8.4 (¿Ninguna es tu planta?)
+
+**Regla.** Relacionar la información con los objetivos del usuario (1.2). Dar un rastro claro hacia la meta (8.4).
+
+**Pantalla.** Respuesta "¿Qué planta es?", debajo de las opciones.
+
+**Problema.** Al identificar se mostraban solo tres opciones. Si ninguna era la planta del usuario, no tenía salida y podía sentirse limitado, aunque el Plan 3 del análisis de tareas dice que, si ningún nombre convence, se vuelve a observar la planta o se consulta otra fuente.
+
+**Cambio.** Debajo de las opciones está el bloque "¿Ninguna es tu planta?", con tres salidas:
+- **Ver otras posibles:** muestra las tres que siguen, sin repetir las que ya vio. Cuando se acaban, lo dice y pasa directo a pedir ayuda. "Volver a ver las primeras opciones" deshace esto.
+- **Afinar con otra pregunta:** la IA hace la pregunta que mejor separa las plantas que quedan (por ejemplo, "¿Sus hojas brillan mucho, como si tuvieran cera?" o "¿Los cortes llegan hasta el borde de la hoja?"). La respuesta se suma a las razones de cada opción y puede cambiar cuál es la más probable (3.1).
+- **Pedir ayuda a alguien:** la IA arma una descripción corta con lo que contó el usuario, lista para copiar y mandar con una foto a un vivero o a un grupo de plantas (3.3.6). Dice con honestidad que puede ser una planta que todavía no conoce.
+
+Además, cuando la mejor opción coincide en poco, la respuesta lo dice desde la primera frase: "Ninguna coincide del todo con lo que me contaste."

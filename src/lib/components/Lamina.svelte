@@ -1,5 +1,6 @@
 <script lang="ts">
   import Candidatas from './Candidatas.svelte';
+  import NingunaEsTuPlanta from './NingunaEsTuPlanta.svelte';
   import {
     ArrowDownToLine,
     ArrowRight,
@@ -450,6 +451,10 @@
 
     {#if done >= 3 && node.candidates?.length}
       <Candidatas {node} />
+    {/if}
+
+    {#if done >= node.milestones.length && node.species === 'Especie por identificar' && node.brief?.label !== 'si' && (node.candidates?.length || node.brief?.excluir?.length)}
+      <NingunaEsTuPlanta {node} />
     {/if}
 
     {#if done >= 1 && node.actions.length}

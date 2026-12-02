@@ -163,7 +163,21 @@ export function buildContent(
         milestones: ["Etiqueta"],
       };
     }
-    const id = r as Exclude<typeof r, { confirmada: unknown } | { sinNombre: unknown }>;
+    if ("agotadas" in r) {
+      return {
+        title: "¿Qué planta es?",
+        species: "Especie por identificar",
+        esencia: "Ya te mostré todas las plantas que conozco. Tu planta puede ser una que todavía no conozco: pide ayuda a alguien con la descripción de abajo y una foto.",
+        terms: [],
+        actions: [],
+        params: [],
+        sections: [],
+        cards: [],
+        milestones: ["Posibles plantas"],
+        candidates: [],
+      };
+    }
+    const id = r as Exclude<typeof r, { confirmada: unknown } | { sinNombre: unknown } | { agotadas: true }>;
     return {
       title: "¿Qué planta es?",
       species: "Especie por identificar",

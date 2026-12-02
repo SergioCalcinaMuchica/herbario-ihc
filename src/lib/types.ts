@@ -28,6 +28,10 @@ export interface Brief {
   leaf?: 'agujeros' | 'gruesas' | 'largas' | 'corazon' | '';
   /** Identificar: cómo crece (3.1.5). */
   growth?: 'cuelga' | 'derecha' | 'roseta' | '';
+  /** Identificar: respuestas a «Afinar con otra pregunta» (manchas, borde, tronco…). */
+  pistas?: Record<string, 'si' | 'no'>;
+  /** Identificar: plantas que el usuario ya vio y no eran la suya («Ver otras posibles»). */
+  excluir?: string[];
   /** Identificar: si tiene flores ahora (3.1.3). */
   bloom?: 'si' | 'no' | '';
   light?: 'poca' | 'indirecta' | 'sol' | '';

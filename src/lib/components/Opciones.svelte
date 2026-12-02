@@ -129,7 +129,7 @@
   const sigue = $derived.by(() => {
     if (!node || !listas) return null;
     // Al comparar opciones no se sugiere nada: las tarjetas lado a lado ya son la comparación.
-    if (tarea === 'identificar' && !node.candidates?.length && !node.reconocer)
+    if (tarea === 'identificar' && !node.candidates?.length && !node.reconocer && !node.brief?.excluir?.length)
       return {
         texto: 'Respóndeme cómo son sus hojas y cómo crece, y te muestro las plantas posibles.',
         accion: 'Describir sus hojas',
@@ -154,12 +154,8 @@
         icono: Copy,
         hacer: () => copiar(node.species)
       };
-    if (tarea === 'identificar' && node.candidates?.length)
-      return {
-        texto: 'Si ninguna se parece a tu planta, cambia tus respuestas en «Lo que sé de ti» y te muestro otras.',
-        accion: 'Cambiar mis respuestas',
-        hacer: () => document.getElementById('data-title')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-      };
+    // Al identificar, las salidas para cuando ninguna es la planta están debajo de las opciones.
+    if (tarea === 'identificar' && (node.candidates?.length || node.brief?.excluir?.length)) return null;
     if (tarea === 'cuidar' && actual === 1)
       return {
         texto: 'Si no entiendes por qué un dato es así, toca «Preguntar» en ese dato y elige «¿Por qué?».',

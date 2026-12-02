@@ -196,6 +196,89 @@ export function plantaPorId(id: string): PlantaId | undefined {
   return PLANTAS_ID.find((p) => p.id === id);
 }
 
+/* ---------- «¿Ninguna es tu planta?» (Plan 3: si ningún nombre convence, observar más o consultar otra fuente) ---------- */
+
+/** Rasgos finos que separan plantas parecidas. Se preguntan uno a uno, solo si hace falta. */
+export type Pista = "manchas" | "borde" | "tronco" | "peluda" | "brillante" | "raices" | "dientes";
+
+const PISTAS: Record<Pista, { pregunta: string; coincide: string; tiene: string; noTiene: string; describe: string }> = {
+  manchas: { pregunta: "¿Sus hojas tienen manchas, rayas o franjas de otro color?", coincide: "Sus manchas o franjas coinciden con la tuya.", tiene: "Sus hojas tienen manchas o franjas.", noTiene: "Sus hojas son de un solo color.", describe: "las hojas tienen manchas o franjas de otro color" },
+  borde: { pregunta: "¿Los cortes o agujeros llegan hasta el borde de la hoja?", coincide: "Sus cortes coinciden con los de la tuya.", tiene: "Sus cortes llegan hasta el borde.", noTiene: "Sus cortes no llegan al borde.", describe: "los cortes llegan hasta el borde de la hoja" },
+  tronco: { pregunta: "¿Tiene un tallo grueso o un tronquito?", coincide: "Su tallo coincide con el de la tuya.", tiene: "Tiene un tallo grueso o un tronquito.", noTiene: "No tiene tallo grueso.", describe: "tiene un tallo grueso o un tronquito" },
+  peluda: { pregunta: "¿Sus hojas son suaves y peludas, como terciopelo?", coincide: "Sus hojas peludas coinciden con la tuya.", tiene: "Sus hojas son peludas.", noTiene: "Sus hojas son lisas.", describe: "las hojas son suaves y peludas" },
+  brillante: { pregunta: "¿Sus hojas brillan mucho, como si tuvieran cera?", coincide: "El brillo de sus hojas coincide con la tuya.", tiene: "Sus hojas brillan mucho.", noTiene: "Sus hojas son más bien mate.", describe: "las hojas brillan mucho" },
+  raices: { pregunta: "¿Le salen raíces gruesas por fuera de la tierra o del tallo?", coincide: "Sus raíces al aire coinciden con la tuya.", tiene: "Le salen raíces al aire.", noTiene: "No le salen raíces al aire.", describe: "le salen raíces gruesas al aire" },
+  dientes: { pregunta: "¿El borde de sus hojas tiene dientecitos?", coincide: "El borde de sus hojas coincide con la tuya.", tiene: "El borde de sus hojas tiene dientecitos.", noTiene: "El borde de sus hojas es liso.", describe: "el borde de las hojas tiene dientecitos" },
+};
+
+/** Qué pistas tiene cada planta (las que no están, no las tiene). */
+const PISTAS_DE: Record<string, Pista[]> = {
+  "id-monstera": ["borde", "tronco", "brillante", "raices"],
+  "id-adansonii": ["raices"],
+  "id-selloum": ["borde", "tronco", "brillante", "raices"],
+  "id-potos": ["manchas", "brillante", "raices"],
+  "id-filodendro": ["raices"],
+  "id-anturio": ["brillante"],
+  "id-espatifilo": ["brillante"],
+  "id-sansevieria": ["manchas"],
+  "id-cinta": ["manchas"],
+  "id-jade": ["tronco", "brillante"],
+  "id-echeveria": [],
+  "id-aloe": ["dientes"],
+  "id-violeta": ["peluda"],
+  "id-orquidea": ["brillante", "raices"],
+  "id-peperomia": ["brillante"],
+};
+
+const pistasDe = (p: PlantaId) => PISTAS_DE[p.id] ?? [];
+
+function puntajeDe(p: PlantaId, r: ReturnType<typeof rasgosDe>, pistas: Record<string, string>) {
+  let n =
+    (r.hoja && p.hoja === r.hoja ? 2 : 0) +
+    (r.crece && p.crece === r.crece ? 1 : 0) +
+    (r.flores ? ((r.flores === "si") === p.flores ? 1 : 0) : 0);
+  for (const [id, resp] of Object.entries(pistas)) if (pistasDe(p).includes(id as Pista) === (resp === "si")) n++;
+  return n;
+}
+
+/** Todas las plantas posibles, de la que más coincide a la que menos, sin las que el usuario ya descartó. */
+function ranking(t: string, brief: Brief): PlantaId[] {
+  const r = rasgosDe(t, brief);
+  const pistas = brief.pistas ?? {};
+  const fuera = new Set(brief.excluir ?? []);
+  return PLANTAS_ID.filter((p) => !fuera.has(p.id)).sort((a, b) => puntajeDe(b, r, pistas) - puntajeDe(a, r, pistas));
+}
+
+/** «Afinar con otra pregunta»: la pista que mejor separa las plantas que quedan más arriba. */
+export function preguntaParaAfinar(t: string, brief: Brief): { id: Pista; texto: string } | null {
+  const grupo = ranking(t, brief).slice(0, 6);
+  const hechas = new Set(Object.keys(brief.pistas ?? {}));
+  let mejor: { id: Pista; dif: number } | null = null;
+  for (const id of Object.keys(PISTAS) as Pista[]) {
+    if (hechas.has(id)) continue;
+    const si = grupo.filter((p) => pistasDe(p).includes(id)).length;
+    if (si === 0 || si === grupo.length) continue;
+    const dif = Math.abs(si - grupo.length / 2);
+    if (!mejor || dif < mejor.dif) mejor = { id, dif };
+  }
+  return mejor ? { id: mejor.id, texto: PISTAS[mejor.id].pregunta } : null;
+}
+
+/** «Pedir ayuda a alguien»: descripción corta para mandar con una foto (subtarea 3.3.6). */
+export function descripcionParaAyuda(t: string, brief: Brief): string {
+  const r = rasgosDe(t, brief);
+  const partes: string[] = [];
+  if (r.hoja) partes.push(r.hoja === "corazon" ? "sus hojas tienen forma de corazón" : `sus hojas son ${HOJA_TXT[r.hoja]}`);
+  if (r.crece) partes.push(CRECE_TXT[r.crece]);
+  if (r.flores) partes.push(r.flores === "si" ? "ahora tiene flores" : "ahora no tiene flores");
+  for (const [id, resp] of Object.entries(brief.pistas ?? {})) {
+    const d = PISTAS[id as Pista]?.describe;
+    if (d) partes.push(resp === "si" ? d : PISTAS[id as Pista].noTiene.replace(/\.$/, "").toLowerCase());
+  }
+  const lista = partes.length > 1 ? `${partes.slice(0, -1).join(", ")} y ${partes[partes.length - 1]}` : partes[0] ?? "";
+  return `Hola, ¿me ayudan a saber qué planta es? ${lista ? cap(lista) + "." : ""} Les mando una foto de la planta entera y otra de cerca de una hoja.`.replace(/\s+/g, " ").trim();
+}
+
 /** Respuesta de «Identificar»: las plantas posibles, ordenadas por cuántos rasgos coinciden. */
 export function identifyContent(t: string, brief: Brief) {
   // Plan 3.2: si la etiqueta trae el nombre, ya casi está resuelto.
@@ -209,12 +292,14 @@ export function identifyContent(t: string, brief: Brief) {
   }
 
   const r = rasgosDe(t, brief);
-  const puntaje = (p: PlantaId) =>
-    (r.hoja && p.hoja === r.hoja ? 2 : 0) +
-    (r.crece && p.crece === r.crece ? 1 : 0) +
-    (r.flores ? ((r.flores === "si") === p.flores ? 1 : 0) : 0);
-  const orden = [...PLANTAS_ID].sort((a, b) => puntaje(b) - puntaje(a)).slice(0, 3);
-  const unica = puntaje(orden[0]) > puntaje(orden[1]);
+  const pistas = brief.pistas ?? {};
+  const orden = ranking(t, brief).slice(0, 3);
+  if (!orden.length) return { agotadas: true as const };
+  const puntaje = (p: PlantaId) => puntajeDe(p, r, pistas);
+  const unica = orden.length < 2 || puntaje(orden[0]) > puntaje(orden[1]);
+  // Si la mejor coincide en poco, se dice desde la primera frase: la IA no impone sus opciones.
+  const maximo = (r.hoja ? 2 : 0) + (r.crece ? 1 : 0) + (r.flores ? 1 : 0) + Object.keys(pistas).length;
+  const debil = maximo > 0 && puntaje(orden[0]) < maximo - 1;
 
   const candidates: Candidate[] = orden.map((p, i) => {
     const reasons: { ok: boolean; text: string }[] = [];
@@ -229,17 +314,25 @@ export function identifyContent(t: string, brief: Brief) {
     if (r.flores === "si")
       reasons.push(p.flores ? { ok: true, text: "Da flores, como la tuya." } : { ok: false, text: "En casa casi nunca da flores." });
     if (r.flores === "no" && p.flores) reasons.push({ ok: false, text: "Normalmente tiene flores." });
+    for (const [id, resp] of Object.entries(pistas)) {
+      const tiene = pistasDe(p).includes(id as Pista);
+      reasons.push(tiene === (resp === "si")
+        ? { ok: true, text: PISTAS[id as Pista].coincide }
+        : { ok: false, text: tiene ? PISTAS[id as Pista].tiene : PISTAS[id as Pista].noTiene });
+    }
     return {
       ...toCandidate(p),
       reasons,
       rasgos: p.rasgos,
-      probable: i === 0 && unica,
+      probable: i === 0 && unica && !debil,
     };
   });
 
-  const esencia = unica
-    ? `Por lo que me contaste, lo más probable es que sea ${orden[0].una}. Pon tu planta al lado y compárala con cada opción, fila por fila.`
-    : "Puede ser una de estas tres plantas. Pon tu planta al lado y compárala con cada opción, fila por fila.";
+  const esencia = debil
+    ? "Ninguna coincide del todo con lo que me contaste. Estas son las más parecidas: compáralas con tu planta, y si ninguna es, abajo tienes otras salidas."
+    : unica
+      ? `Por lo que me contaste, lo más probable es que sea ${orden[0].una}. Pon tu planta al lado y compárala con cada opción, fila por fila.`
+      : `Puede ser una de estas ${orden.length === 3 ? "tres" : orden.length === 2 ? "dos" : ""} plantas. Pon tu planta al lado y compárala con cada opción, fila por fila.`;
 
   return {
     candidates,
