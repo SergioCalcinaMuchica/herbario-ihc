@@ -1,0 +1,3 @@
+# Archivos de WebGazer y del modelo de la cara: se copian tal cual, sin cambiar los saltos de línea.
+static/webgazer/** -text
+static/mediapipe/** -text
