@@ -66,4 +66,4 @@ Para evaluar la interfaz con usuarios, Herbario tiene un modo estudio que estima
 5. Hace las tareas. Al terminar pulsa «Terminar» (abajo a la izquierda).
 6. Se muestran, por tarea, el porcentaje de tiempo mirando cada zona y cuándo miró por primera vez la caja de escritura. También se puede ver el mapa de calor de la pantalla abierta y descargar los datos en CSV (la mirada, y los clics y el mouse).
 
-El video se procesa solo en el navegador y no se guarda. Los datos se pierden al recargar la página, así que hay que descargarlos antes. Los archivos del modelo de la cara están en `static/mediapipe/face_mesh` (copiados de `node_modules/webgazer/dist/mediapipe`).
+El video se procesa solo en el navegador y no se guarda. Los datos se pierden al recargar la página, así que hay que descargarlos antes. WebGazer se carga desde `static/webgazer/webgazer.js` (copia de `node_modules/webgazer/dist/webgazer.js`) como script normal, porque si Vite lo prepara se rompe el modelo de la cara. Los archivos del modelo están en `static/mediapipe/face_mesh` (copiados de `node_modules/webgazer/dist/mediapipe`). Si se actualiza la versión de WebGazer, hay que volver a copiar los dos.

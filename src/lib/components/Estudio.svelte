@@ -219,19 +219,39 @@
   const fecha = () => new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
 
   /* ---------- Cámara ---------- */
+  /**
+   * WebGazer se carga como script ya empaquetado (static/webgazer/webgazer.js) y no con «import»,
+   * porque al prepararlo Vite rompe el modelo de la cara («(void 0) is not a constructor»).
+   */
+  function cargarWebGazer(): Promise<unknown> {
+    const w = (window as unknown as { webgazer?: unknown }).webgazer;
+    if (w) return Promise.resolve(w);
+    return new Promise((ok, mal) => {
+      const s = document.createElement('script');
+      s.src = '/webgazer/webgazer.js';
+      s.onload = () => ok((window as unknown as { webgazer: unknown }).webgazer);
+      s.onerror = () => mal(new Error('No se pudo cargar webgazer.js'));
+      document.head.appendChild(s);
+    });
+  }
+
   async function empezar() {
+    apagar(); // si quedó una cámara encendida de un intento anterior
     etapa = 'camara';
     error = '';
     try {
-      const mod = await import('webgazer');
-      wg = mod.default ?? mod;
+      wg = await cargarWebGazer();
       wg.params.faceMeshSolutionPath = '/mediapipe/face_mesh';
       wg.saveDataAcrossSessions(false);
       wg.applyKalmanFilter(true);
       await wg.setRegression('ridge').setGazeListener(alMirar).begin();
       wg.showVideoPreview(true).showFaceOverlay(true).showFaceFeedbackBox(true).showPredictionPoints(true);
-    } catch {
-      error = 'No se pudo usar la cámara. Revisa que el navegador tenga permiso para usarla y vuelve a intentarlo.';
+    } catch (e) {
+      console.error('Modo estudio:', e);
+      const detalle = e instanceof Error ? e.message : String(e);
+      error = /permission|notallowed|denied/i.test(detalle)
+        ? 'El navegador no dio permiso para usar la cámara. Permítelo en el ícono de la cámara de la barra de direcciones y vuelve a intentarlo.'
+        : `No se pudo iniciar el seguimiento de la mirada. Detalle: ${detalle}`;
     }
   }
 

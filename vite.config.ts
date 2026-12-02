@@ -7,7 +7,5 @@ export default defineConfig({
     sveltekit({
       adapter: adapter({ fallback: 'index.html' })
     })
-  ],
-  // WebGazer (modo estudio) se prepara desde el inicio para que cargue al primer uso.
-  optimizeDeps: { include: ['webgazer'] }
+  ]
 });
