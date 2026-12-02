@@ -156,13 +156,16 @@
       };
     // Al identificar, las salidas para cuando ninguna es la planta están debajo de las opciones.
     if (tarea === 'identificar' && (node.candidates?.length || node.brief?.excluir?.length)) return null;
-    if (tarea === 'cuidar' && actual === 1)
+    if (tarea === 'cuidar' && pasos[actual]?.hta === '4.4')
       return {
         texto: 'Si no entiendes por qué un dato es así, toca «Preguntar» en ese dato y elige «¿Por qué?».',
         accion: 'Ir a los datos de cuidado',
-        hacer: () => document.getElementById('params-title')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        hacer: () => document.getElementById('params-title')?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+        // Si ya dijo si la cuidaba, el resumen se puede copiar sin pasar por este paso.
+        extra: node.brief?.caring ? { accion: 'Copiar el resumen', hacer: () => copiarResumen(node) } : undefined
       };
-    if (tarea === 'cuidar' && node.brief?.caring !== 'si' && !node.rutina?.length)
+    // Solo se pregunta si ya la cuidaba cuando el usuario no lo dijo; si dijo «recién llega», se pasa al resumen.
+    if (tarea === 'cuidar' && !node.brief?.caring && !node.rutina?.length)
       return {
         texto: '¿Ya la venías cuidando? Márcalo en «Lo que sé de ti» y comparo lo que haces con lo que necesita.',
         accion: 'Ir a Lo que sé de ti',
@@ -391,7 +394,12 @@
       <section class="next-step" aria-labelledby="next-title">
         <p class="eyebrow" id="next-title"><Lightbulb size={12} /> Lo que sigue</p>
         <p>{sigue.texto}</p>
-        <button class="btn tiny" onclick={sigue.hacer}>{#if IconoSigue}<IconoSigue size={13} />{/if} {sigue.accion}</button>
+        <div class="next-actions">
+          <button class="btn tiny" onclick={sigue.hacer}>{#if IconoSigue}<IconoSigue size={13} />{/if} {sigue.accion}</button>
+          {#if 'extra' in sigue && sigue.extra}
+            <button class="btn tiny ghost" onclick={sigue.extra.hacer}><Copy size={13} /> {sigue.extra.accion}</button>
+          {/if}
+        </div>
       </section>
     {/if}
   </aside>

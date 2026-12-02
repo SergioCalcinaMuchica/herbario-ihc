@@ -405,3 +405,4 @@
 /* Al corregir una suposición en el panel, el campo ocupa toda la fila y los botones van debajo. */
 .panel-right .assumptions-bar .bar-edit { flex-wrap: wrap; }
 .panel-right .assumptions-bar .bar-edit input { flex: 1 1 100%; }
+.next-actions { display: flex; flex-wrap: wrap; gap: 6px; }

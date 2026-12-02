@@ -609,3 +609,11 @@ Además, cuando la mejor opción coincide en poco, la respuesta lo dice desde la
 **Problema.** "Más corta" y "Más simple" ajustaban toda la respuesta, pero las respuestas de las tres tareas ya son cortas y están escritas sin términos de botánica. Casi siempre, al pulsarlos solo aparecía el aviso de que no había nada que cambiar. Eran botones que no servían y competían con los ajustes que sí sirven.
 
 **Cambio.** Se quitaron los dos botones. Los ajustes sobre partes concretas de la respuesta siguen igual: "Preguntar" en cada dato, "Cambiar" en cada planta candidata, "Lo que sé de ti" y "¿Ninguna es tu planta?". Las palabras marcadas con "?" en las respuestas de ejemplo conservan su opción "Cambiar por lenguaje llano".
+
+### Arreglos en "Conocer sus cuidados" (reglas 1.2 y 7.9)
+
+**Pantalla.** Respuesta de cuidados y panel derecho.
+
+**Problema.** Solo 10 plantas tenían ficha de cuidados completa. Al escoger otra (por ejemplo, la peperomia) y pasar a sus cuidados, la IA decía "Como no sé qué planta es…", aunque sí la conocía (1.2). Además, si el usuario respondía "No, recién llega", el panel no ofrecía "Copiar el resumen" y la sugerencia de entender el porqué había dejado de aparecer.
+
+**Cambio.** Las plantas sin ficha completa tienen ahora una ficha armada con lo que la interfaz sabe de ellas (luz, riego, tamaño y si es segura para mascotas), con su nombre en el título, por ejemplo "Cuidados de la peperomia". En el panel, "¿Ya la venías cuidando?" solo aparece si el usuario no respondió, y una vez que respondió, "Copiar el resumen" está disponible junto a la sugerencia del paso actual (7.9).
