@@ -65,6 +65,40 @@
   const parentNode = $derived(
     node?.parentId ? allNodes().find((n) => n.id === node.parentId) : undefined
   );
+  /**
+   * «Lo que ya sabes de esta planta»: lo importante de las respuestas anteriores del camino,
+   * para no tener que volver atrás a buscarlo. Cada dato abre la respuesta de donde viene.
+   * Es una versión simple, mientras se define la idea de «Guardar planta».
+   */
+  const sabido = $derived.by(() => {
+    const out: { texto: string; desde: string; titulo: string }[] = [];
+    if (!node) return out;
+    let a = parentNode;
+    const vistos = new Set<string>();
+    while (a) {
+      const add = (texto: string) => {
+        if (!vistos.has(texto)) {
+          vistos.add(texto);
+          out.unshift({ texto, desde: a!.id, titulo: a!.title });
+        }
+      };
+      if (a.reconocer && a.reconocer.scientific === node.species) {
+        // Se agregan al revés porque se van poniendo al principio.
+        add(`Etiqueta: ${a.reconocer.scientific}`);
+        const porque = a.sections.find((s) => s.title === 'Por qué la escogiste')?.body.split(';')[0];
+        if (porque) add(`La escogiste porque: ${porque.trim().charAt(0).toLowerCase()}${porque.trim().slice(1)}`);
+        else if (a.brief?.goal === 'identificar') add(`La identificaste: ${a.reconocer.name}`);
+      }
+      if (a.species === node.species && !a.reconocer && a.params.some((p) => p.label === 'Riego')) {
+        const riego = a.params.find((p) => p.label === 'Riego')?.value;
+        const luz = a.params.find((p) => p.label === 'Luz')?.value;
+        if (riego) add(`Riego: ${riego.toLowerCase()}`);
+        if (luz) add(`Luz: ${luz.toLowerCase()}`);
+      }
+      a = allNodes().find((n) => n.id === a?.parentId);
+    }
+    return out.slice(0, 4);
+  });
   const lines = $derived(node ? lineCount(node) : 0);
   const generating = $derived(node?.status === 'generando');
   const done = $derived(node?.done ?? 0);
@@ -336,6 +370,15 @@
 
     {#if node.prompt}
       <p class="ask-line" aria-label="Tu mensaje"><span>Preguntaste:</span> {node.prompt}</p>
+    {/if}
+
+    {#if sabido.length}
+      <div class="sabido" aria-label="Lo que ya sabes de esta planta">
+        <span class="sabido-label">Lo que ya sabes de esta planta:</span>
+        {#each sabido as d (d.texto)}
+          <button class="sabido-item" title="Viene de «{d.titulo}». Toca para abrirla." onclick={() => openNode(d.desde)}>{d.texto}</button>
+        {/each}
+      </div>
     {/if}
 
     {#if node.esencia}

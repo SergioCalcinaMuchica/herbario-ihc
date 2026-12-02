@@ -563,3 +563,13 @@ Reglas tomadas de `documentacion/reglas.typ` (Johnson, *Designing with the Mind 
 **Problema.** Las migas de pan solo mostraban el camino hasta la respuesta abierta. Si el usuario volvía a una respuesta anterior (por ejemplo, de "Cuidados de la cinta" a "Tres opciones para escoger"), las que venían después desaparecían y perdía el acceso a donde estaba. Además, el primer nombre cambiaba según la respuesta abierta, y las conversaciones de "Escoger" se llamaban "Nueva planta".
 
 **Cambio.** Al volver atrás, las respuestas que venían después siguen en el camino y se puede regresar con un clic, como el botón "Adelante" de un navegador. La respuesta abierta va en negrita. El camino solo cambia si se abre una respuesta que no está en él. El primer nombre es siempre el de la conversación donde empezó el camino, y las conversaciones nuevas se llaman como su tarea ("Escoger una planta", "Identificar una planta") cuando no tienen una planta conocida.
+
+### Regla 7.9 (lo que ya sabes de esta planta)
+
+**Regla.** No requerir que las personas recuerden el estado del sistema o lo que ya han hecho.
+
+**Pantalla.** Respuesta, debajo de "Preguntaste".
+
+**Problema.** La información no pasaba de una respuesta a otra. En "Cuidados de la cinta" ya no se veía por qué se escogió ni el nombre que debe decir la etiqueta, que estaban en "Cómo reconocer Cinta". Para recordarlo había que volver atrás, que es justo la debilidad de los chats que señaló la profesora.
+
+**Cambio.** Si la respuesta viene de otras sobre la misma planta, muestra una línea "Lo que ya sabes de esta planta" con lo importante de ellas. Por ejemplo, "La escogiste porque: vive con poca luz, como tu lugar" y "Etiqueta: Chlorophytum comosum", o "La identificaste: Monstera". Cada dato abre la respuesta de donde viene. Es una versión simple, mientras se define la idea de "Guardar planta".
