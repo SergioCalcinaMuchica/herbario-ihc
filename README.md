@@ -54,3 +54,16 @@ Medición y análisis en `../docs/07-estres-scroll.md`.
 - No hay persistencia: recargar restaura los datos de ejemplo.
 - Conflicto entre preferencias: se muestra el aviso, no hay resolución automática.
 - No se probó en dispositivo móvil real; el layout responsive está definido por CSS.
+
+## Modo estudio (seguimiento de la mirada)
+
+Para evaluar la interfaz con usuarios, Herbario tiene un modo estudio que estima hacia dónde mira el participante con la cámara web, usando [WebGazer.js](https://webgazer.cs.brown.edu/) (licencia GPL-3.0).
+
+1. Abre `http://localhost:5173/?estudio=1` en Chrome o Firefox.
+2. El participante acepta el consentimiento y da permiso a la cámara.
+3. Acomoda su cara en el cuadro y calibra: mira cada uno de los 9 puntos y hace clic 5 veces en cada uno.
+4. Mira 5 puntos sin hacer clic, para medir la precisión en píxeles (conviene que sea menor a 250).
+5. Hace las tareas. Al terminar pulsa «Terminar» (abajo a la izquierda).
+6. Se muestran, por tarea, el porcentaje de tiempo mirando cada zona y cuándo miró por primera vez la caja de escritura. También se puede ver el mapa de calor de la pantalla abierta y descargar los datos en CSV (la mirada, y los clics y el mouse).
+
+El video se procesa solo en el navegador y no se guarda. Los datos se pierden al recargar la página, así que hay que descargarlos antes. Los archivos del modelo de la cara están en `static/mediapipe/face_mesh` (copiados de `node_modules/webgazer/dist/mediapipe`).

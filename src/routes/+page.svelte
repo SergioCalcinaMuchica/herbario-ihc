@@ -7,6 +7,7 @@
   import Libro from '#lib/components/Libro.svelte';
   import Mapa from '#lib/components/Mapa.svelte';
   import Opciones from '#lib/components/Opciones.svelte';
+  import Estudio from '#lib/components/Estudio.svelte';
   import { hydrateAppState, saveAppState, serializeAppState } from '#lib/persistence';
   import {
     activeBranch,
@@ -51,10 +52,13 @@
   const inicio = $derived(app.session.branches.find((b) => b.id === camino[0]?.branchId) ?? branch);
 
   let hydrated = $state(false);
+  // Modo estudio (seguimiento de la mirada): solo con «?estudio=1» en la dirección.
+  let estudio = $state(false);
   let quotaWarned = false;
 
   onMount(() => {
     const params = new URLSearchParams(location.search);
+    estudio = params.get('estudio') === '1';
     if (params.get('estres') === '1') {
       loadStressCase();
       hydrated = true;
@@ -178,6 +182,8 @@
     <Opciones />
   </main>
 </div>
+
+{#if estudio}<Estudio />{/if}
 
 <Buscador />
 <Mapa />
