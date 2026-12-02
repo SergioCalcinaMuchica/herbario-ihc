@@ -553,3 +553,13 @@ Reglas tomadas de `documentacion/reglas.typ` (Johnson, *Designing with the Mind 
 **Problema.** Las secciones desplegables ("En invierno y en verano", "Qué vigilar") eran las únicas rectangulares, mientras el resto de la interfaz usa bordes redondeados (1.1). La sección "Qué cambió desde «…»" comparaba la respuesta con la anterior (especie, cantidad de pasos) y ofrecía abrir la original. En el recorrido de las tareas no aportaba nada, y para volver ya están las migas de pan. El Historial abría en la pestaña "Este jardín", aunque casi siempre se quiere ver lo de la respuesta actual.
 
 **Cambio.** Las secciones desplegables tienen borde y esquinas redondeadas, como los datos de cuidado. Se quitó "Qué cambió desde «…»". El Historial abre en "Esta respuesta", tanto con el botón como con la tecla L.
+
+### Regla 7.8 (camino completo en las migas de pan)
+
+**Regla.** Proveer migas de pan como recordatorio en jerarquías de más de dos niveles.
+
+**Pantalla.** Barra superior.
+
+**Problema.** Las migas de pan solo mostraban el camino hasta la respuesta abierta. Si el usuario volvía a una respuesta anterior (por ejemplo, de "Cuidados de la cinta" a "Tres opciones para escoger"), las que venían después desaparecían y perdía el acceso a donde estaba. Además, el primer nombre cambiaba según la respuesta abierta, y las conversaciones de "Escoger" se llamaban "Nueva planta".
+
+**Cambio.** Al volver atrás, las respuestas que venían después siguen en el camino y se puede regresar con un clic, como el botón "Adelante" de un navegador. La respuesta abierta va en negrita. El camino solo cambia si se abre una respuesta que no está en él. El primer nombre es siempre el de la conversación donde empezó el camino, y las conversaciones nuevas se llaman como su tarea ("Escoger una planta", "Identificar una planta") cuando no tienen una planta conocida.

@@ -398,7 +398,11 @@ export function send(
   if (wantsNew && !opts.newSpecies) {
     const name =
       app.newBranchName.trim() ||
-      (named ? nombreComun(named) : "Nueva planta");
+      (named
+        ? nombreComun(named)
+        : ({ elegir: "Escoger una planta", identificar: "Identificar una planta", cuidar: "Conocer sus cuidados" } as Record<string, string>)[
+            app.brief.goal ?? ""
+          ] ?? "Nueva planta");
     branch = {
       id: uid("b"),
       name,

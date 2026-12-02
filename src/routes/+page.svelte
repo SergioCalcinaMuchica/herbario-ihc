@@ -25,16 +25,31 @@
 
   const branch = $derived(activeBranch());
   const node = $derived(activeNode());
-  // Respuestas anteriores de la actual, de la más antigua a la más cercana, para las migas de pan.
-  const ancestors = $derived.by(() => {
+  /** Camino desde la primera respuesta hasta la indicada, para las migas de pan. */
+  function caminoHasta(id: string) {
     const out = [];
-    let parent = allNodes().find((n) => n.id === node?.parentId);
-    while (parent) {
-      out.unshift(parent);
-      parent = allNodes().find((n) => n.id === parent?.parentId);
+    let n = allNodes().find((x) => x.id === id);
+    while (n) {
+      out.unshift(n);
+      n = allNodes().find((x) => x.id === n?.parentId);
     }
     return out;
+  }
+
+  // Regla 7.8: al volver a una respuesta anterior con las migas de pan, las que venían después
+  // siguen en el camino, para poder regresar con un clic. El camino solo cambia si se abre
+  // una respuesta que no está en él.
+  let finCamino = $state('');
+  $effect(() => {
+    const id = node?.id ?? '';
+    if (!id) return;
+    const enCamino = finCamino && caminoHasta(finCamino).some((n) => n.id === id);
+    if (!enCamino) finCamino = id;
   });
+  const camino = $derived(finCamino ? caminoHasta(finCamino) : node ? caminoHasta(node.id) : []);
+  // La conversación donde empezó el camino, para que el primer nombre no cambie al moverse por él.
+  const inicio = $derived(app.session.branches.find((b) => b.id === camino[0]?.branchId) ?? branch);
+
   let hydrated = $state(false);
   let quotaWarned = false;
 
@@ -128,12 +143,15 @@
       </button>
     </div>
     <nav class="crumbs" aria-label="Dónde estás">
-      {#if branch}<span>{branch.name}</span>{/if}
-      {#each ancestors as a (a.id)}
+      {#if inicio}<span>{inicio.name}</span>{/if}
+      {#each camino as a (a.id)}
         <span class="sep"><ChevronRight size={13} /></span>
-        <button class="crumb-link" title={a.title} onclick={() => openNode(a.id)}>{a.title}</button>
+        {#if a.id === node?.id}
+          <strong aria-current="page">{a.title}</strong>
+        {:else}
+          <button class="crumb-link" title={a.title} onclick={() => openNode(a.id)}>{a.title}</button>
+        {/if}
       {/each}
-      {#if node}<span class="sep"><ChevronRight size={13} /></span><strong>{node.title}</strong>{/if}
     </nav>
     <div class="top-actions">
       <button class="btn ghost" onclick={openSearch} aria-label="Buscar (tecla /)">
