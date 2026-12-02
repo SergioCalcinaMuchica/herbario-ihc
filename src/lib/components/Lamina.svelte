@@ -65,27 +65,6 @@
   const parentNode = $derived(
     node?.parentId ? allNodes().find((n) => n.id === node.parentId) : undefined
   );
-  const parentDiff = $derived.by(() => {
-    if (!node || !parentNode) return [];
-    const out: string[] = [];
-    if (node.species !== parentNode.species) {
-      out.push(`Especie: ${parentNode.species} → ${node.species}`);
-    }
-    if (node.actions.length !== parentNode.actions.length) {
-      out.push(`Pasos: ${parentNode.actions.length} → ${node.actions.length}`);
-    }
-    const parentAssumed = new Set(
-      parentNode.cards.filter((c) => c.type === 'supuesto').map((c) => c.text)
-    );
-    const newAssumed = node.cards.filter(
-      (c) => c.type === 'supuesto' && !parentAssumed.has(c.text)
-    ).length;
-    if (newAssumed) out.push(`${newAssumed} suposición${newAssumed === 1 ? '' : 'es'} nueva${newAssumed === 1 ? '' : 's'}`);
-    if (node.esencia !== parentNode.esencia && !out.length) {
-      out.push('Síntesis reformulada respecto al original');
-    }
-    return out;
-  });
   const lines = $derived(node ? lineCount(node) : 0);
   const generating = $derived(node?.status === 'generando');
   const done = $derived(node?.done ?? 0);
@@ -501,22 +480,6 @@
 
     {#if done >= 3 && node.sections.length}
       <section class="sections">
-        {#if parentNode && parentDiff.length && !node.reconocer}
-          <details class="section">
-            <summary>
-              <span class="section-title">Qué cambió desde «{parentNode.title}»</span>
-              <span class="section-cue">
-                <span class="cue-closed">Comparar</span>
-                <span class="cue-open">Ocultar</span>
-                <ChevronDown class="chevron" size={15} />
-              </span>
-            </summary>
-            <p class="body">
-              {parentDiff.join(' · ')}.
-              <button class="link" onclick={() => openNode(parentNode.id)}>Abrir original</button>
-            </p>
-          </details>
-        {/if}
         {#each node.sections as s, i (s.title + i)}
           <details class="section">
             <summary>

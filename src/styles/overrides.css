@@ -484,3 +484,17 @@
 
 /* En las notas del Historial, el botón «Más» está a la izquierda: su menú se abre hacia la derecha para no salirse de la ventana. */
 .card .more-menu { left: 0; right: auto; min-width: 200px; }
+
+/* Las secciones desplegables usan bordes redondeados, como el resto de la interfaz (regla 1.1). */
+.sections { gap: 8px; }
+.section,
+.section:nth-child(n) {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  overflow: hidden;
+}
+.section summary { padding: 11px 14px; }
+.section summary:hover { background: var(--panel-2); }
+.section .body { padding: 0 14px 12px; }
+.section ul.body { padding-left: 32px; }

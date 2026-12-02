@@ -545,3 +545,11 @@ Reglas tomadas de `documentacion/reglas.typ` (Johnson, *Designing with the Mind 
 **Problema.** El menú "Preguntar" de cada dato flotaba hacia abajo. En la última fila de datos lo cortaba el borde de la hoja y, como era tan angosto como el dato, sus opciones se partían en varias líneas (2.11). Además, la conversación nueva tomaba el nombre científico de la planta, como "Nephrolepis" (6.6).
 
 **Cambio.** El menú ya no flota: se abre dentro del dato, que pasa a ocupar toda la fila, con sus opciones en una línea. Así nunca lo corta un borde ni tapa otros datos. La conversación se llama con el nombre común de la planta, como "Helecho".
+
+### Regla 1.1 y arreglos (secciones, «Qué cambió desde…» e Historial)
+
+**Pantalla.** Final de la respuesta y Historial.
+
+**Problema.** Las secciones desplegables ("En invierno y en verano", "Qué vigilar") eran las únicas rectangulares, mientras el resto de la interfaz usa bordes redondeados (1.1). La sección "Qué cambió desde «…»" comparaba la respuesta con la anterior (especie, cantidad de pasos) y ofrecía abrir la original. En el recorrido de las tareas no aportaba nada, y para volver ya están las migas de pan. El Historial abría en la pestaña "Este jardín", aunque casi siempre se quiere ver lo de la respuesta actual.
+
+**Cambio.** Las secciones desplegables tienen borde y esquinas redondeadas, como los datos de cuidado. Se quitó "Qué cambió desde «…»". El Historial abre en "Esta respuesta", tanto con el botón como con la tecla L.
