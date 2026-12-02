@@ -599,3 +599,13 @@ Reglas tomadas de `documentacion/reglas.typ` (Johnson, *Designing with the Mind 
 - **Pedir ayuda a alguien:** la IA arma una descripción corta con lo que contó el usuario, lista para copiar y mandar con una foto a un vivero o a un grupo de plantas (3.3.6). Dice con honestidad que puede ser una planta que todavía no conoce.
 
 Además, cuando la mejor opción coincide en poco, la respuesta lo dice desde la primera frase: "Ninguna coincide del todo con lo que me contaste."
+
+### Reglas 8.8 y 7.13 (se quitan «Más corta» y «Más simple»)
+
+**Regla.** No obligar al usuario a pensar en la herramienta en lugar de su tarea (8.8). No poner llamadas a la acción que compitan entre sí (7.13).
+
+**Pantalla.** Encabezado de la respuesta.
+
+**Problema.** "Más corta" y "Más simple" ajustaban toda la respuesta, pero las respuestas de las tres tareas ya son cortas y están escritas sin términos de botánica. Casi siempre, al pulsarlos solo aparecía el aviso de que no había nada que cambiar. Eran botones que no servían y competían con los ajustes que sí sirven.
+
+**Cambio.** Se quitaron los dos botones. Los ajustes sobre partes concretas de la respuesta siguen igual: "Preguntar" en cada dato, "Cambiar" en cada planta candidata, "Lo que sé de ti" y "¿Ninguna es tu planta?". Las palabras marcadas con "?" en las respuestas de ejemplo conservan su opción "Cambiar por lenguaje llano".

@@ -59,7 +59,7 @@
     togglePin,
     toast
   } from '#lib/store.svelte';
-  import { applyAdvice, applyParamOption, makeShorter, makeSimpler, paramOptions } from '#lib/engine/ajustes';
+  import { applyAdvice, applyParamOption, paramOptions } from '#lib/engine/ajustes';
   import { adjust, canUndo as canUndoFor, closeMenu, undoAdjust } from '#lib/deshacer.svelte';
 
   const node = $derived(activeNode());
@@ -386,11 +386,6 @@
       <section class="essence" aria-label="Respuesta">
         <div class="essence-head">
           <p class="eyebrow"><Sparkles size={12} /> Respuesta</p>
-          <div class="adjust-bar" role="group" aria-label="Ajustar toda la respuesta">
-            <button class="btn tiny ghost" onclick={() => adjust(node, 'todo', () => makeShorter(node), 'La respuesta ya está lo más corta posible.')}>Más corta</button>
-            <button class="btn tiny ghost" onclick={() => adjust(node, 'todo', () => makeSimpler(node), 'No hay palabras difíciles en esta respuesta.')}>Más simple</button>
-            {#if canUndo('todo')}<button class="btn tiny ghost" onclick={() => undoAdjust(node)}><Undo2 size={12} /> Deshacer</button>{/if}
-          </div>
         </div>
         <p class="essence-text">
           {#each segments(node) as part}

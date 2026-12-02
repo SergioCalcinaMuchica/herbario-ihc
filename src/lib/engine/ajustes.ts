@@ -236,21 +236,3 @@ export function applyCandOption(node: KnowledgeNode, index: number, optionId: st
   node.candidates = list.map((c, i) => (i === index ? { ...pick } : c));
   return true;
 }
-
-/* ---------- Ajustes de toda la respuesta ---------- */
-
-/** Deja el párrafo principal en su primera frase y los pasos en tres. Devuelve false si ya estaba así. */
-export function makeShorter(node: KnowledgeNode): boolean {
-  const first = node.esencia.split(/(?<=\.)\s+/)[0];
-  const changed = first !== node.esencia || node.actions.length > 3;
-  node.esencia = first;
-  node.actions = node.actions.slice(0, 3);
-  return changed;
-}
-
-/** Cambia todas las palabras difíciles marcadas por su versión simple. Devuelve false si no había ninguna. */
-export function makeSimpler(node: KnowledgeNode): boolean {
-  const pending = node.terms.filter((t) => !node.replaced[t.word]);
-  for (const t of pending) node.replaced[t.word] = t.plain;
-  return pending.length > 0;
-}

@@ -220,7 +220,6 @@
 /* Ajustes directos sobre la ficha */
 .essence-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .essence-head .eyebrow { margin-bottom: 0; }
-.adjust-bar { display: flex; gap: 6px; flex-wrap: wrap; }
 .essence-text {
   font-family: var(--serif);
   font-size: 19px;
