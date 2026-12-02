@@ -2,11 +2,17 @@
   // Modo estudio: seguimiento de la mirada con la cámara web (WebGazer.js) para evaluar la interfaz.
   // Se abre solo con «?estudio=1» en la dirección. Todo se procesa y se guarda en esta computadora:
   // el video no se envía a ningún lado y los datos se pierden al cerrar, salvo que se descarguen.
-  import { onDestroy } from 'svelte';
-  import { activeNode, app } from '#lib/store.svelte';
+  import { onDestroy, tick } from 'svelte';
+  import { activeNode, app, openNode } from '#lib/store.svelte';
 
   type Etapa = 'consentimiento' | 'camara' | 'calibracion' | 'validacion' | 'precision' | 'grabando' | 'resultados' | 'cerrado';
-  type Muestra = { t: number; x: number; y: number; zona: string; tarea: string; pantalla: string };
+  /**
+   * Cada mirada guarda en qué pantalla estaba (nodo) y en qué parte que se desplaza cayó
+   * (la respuesta o el panel derecho), con cuánto se había bajado. Así el mapa de calor de
+   * cualquier pantalla se puede dibujar después, alineado con el contenido.
+   */
+  type Cont = 'lamina' | 'panel' | 'fijo';
+  type Muestra = { t: number; x: number; y: number; zona: string; tarea: string; pantalla: string; nodo: string; cont: Cont; desplazamiento: number };
   type Evento = { t: number; tipo: 'clic' | 'mouse'; x: number; y: number; zona: string; tarea: string; pantalla: string; elemento: string };
 
   let etapa = $state<Etapa>('consentimiento');
@@ -94,7 +100,19 @@
   function contexto() {
     const n = activeNode();
     const goal = n?.brief?.goal || app.brief.goal || '';
-    return { tarea: NOMBRE_TAREA[goal] ?? 'Sin tarea', pantalla: n ? n.title : 'Pantalla de entrada' };
+    return { tarea: NOMBRE_TAREA[goal] ?? 'Sin tarea', pantalla: n ? n.title : 'Pantalla de entrada', nodo: n?.id ?? '' };
+  }
+
+  /** Partes de la pantalla que se desplazan por su cuenta. Lo demás (barra superior, caja de escritura) queda fijo. */
+  const CONTENEDOR: Record<Exclude<Cont, 'fijo'>, string> = { lamina: '.lamina-scroll', panel: '.panel-right' };
+
+  function contenedorEn(x: number, y: number): { cont: Cont; desplazamiento: number } {
+    const el = document.elementFromPoint(x, y);
+    for (const cont of ['lamina', 'panel'] as const) {
+      const c = el?.closest(CONTENEDOR[cont]);
+      if (c) return { cont, desplazamiento: Math.round(c.scrollTop) };
+    }
+    return { cont: 'fijo', desplazamiento: 0 };
   }
 
   /** Zona de la interfaz que hay en ese punto de la pantalla. */
@@ -118,8 +136,9 @@
 
   function alMirar(data: { x: number; y: number } | null) {
     if (!data || etapa !== 'grabando') return;
-    const { tarea, pantalla } = contexto();
-    muestras.push({ t: Math.round(performance.now() - inicio), x: Math.round(data.x), y: Math.round(data.y), zona: zonaEn(data.x, data.y), tarea, pantalla });
+    const { tarea, pantalla, nodo } = contexto();
+    const { cont, desplazamiento } = contenedorEn(data.x, data.y);
+    muestras.push({ t: Math.round(performance.now() - inicio), x: Math.round(data.x), y: Math.round(data.y), zona: zonaEn(data.x, data.y), tarea, pantalla, nodo, cont, desplazamiento });
   }
 
   function alClic(e: MouseEvent) {
@@ -177,27 +196,75 @@
     });
   });
 
-  let mapa = $state(false);
+  /** Pantallas que vio el participante, en el orden en que las vio, con cuántas miradas tienen. */
+  const pantallas = $derived.by(() => {
+    if (etapa !== 'resultados') return [];
+    const vistas = new Map<string, { nodo: string; pantalla: string; tarea: string; miradas: number }>();
+    for (const m of muestras) {
+      const clave = m.nodo || 'entrada';
+      const v = vistas.get(clave);
+      if (v) v.miradas++;
+      else vistas.set(clave, { nodo: m.nodo, pantalla: m.pantalla, tarea: m.tarea, miradas: 1 });
+    }
+    return [...vistas.values()];
+  });
+
+  let mapa = $state<{ nodo: string; pantalla: string } | null>(null);
   let lienzo = $state<HTMLCanvasElement>();
 
-  /** Mapa de calor de la mirada en la pantalla que está abierta ahora. */
-  function verMapa() {
-    mapa = true;
-    requestAnimationFrame(() => {
-      if (!lienzo) return;
-      lienzo.width = innerWidth;
-      lienzo.height = innerHeight;
-      const ctx = lienzo.getContext('2d')!;
-      const { pantalla } = contexto();
-      for (const m of muestras.filter((x) => x.pantalla === pantalla)) {
-        const g = ctx.createRadialGradient(m.x, m.y, 0, m.x, m.y, 60);
-        g.addColorStop(0, 'rgba(220, 40, 20, 0.10)');
-        g.addColorStop(1, 'rgba(220, 40, 20, 0)');
-        ctx.fillStyle = g;
-        ctx.fillRect(m.x - 60, m.y - 60, 120, 120);
-      }
-    });
+  /** Abre la pantalla elegida y dibuja encima su mapa de calor. */
+  async function verMapa(p: { nodo: string; pantalla: string }) {
+    if (p.nodo) openNode(p.nodo);
+    else app.activeNodeId = '';
+    mapa = p;
+    await tick();
+    requestAnimationFrame(dibujar);
   }
+
+  /**
+   * Dibuja las miradas de la pantalla del mapa. Las que cayeron en la respuesta o en el panel
+   * se corrigen según cuánto se bajó entonces y cuánto está bajado ahora, para que coincidan
+   * con el mismo contenido; las que se salen de su parte de la pantalla no se dibujan.
+   */
+  function dibujar() {
+    if (!lienzo || !mapa) return;
+    lienzo.width = innerWidth;
+    lienzo.height = innerHeight;
+    const ctx = lienzo.getContext('2d')!;
+    const cajas = {
+      lamina: document.querySelector(CONTENEDOR.lamina),
+      panel: document.querySelector(CONTENEDOR.panel)
+    };
+    for (const m of muestras) {
+      if ((m.nodo || 'entrada') !== (mapa.nodo || 'entrada')) continue;
+      if (m.zona === 'Ventana abierta' || m.zona === 'Barra del estudio') continue;
+      let y = m.y;
+      if (m.cont !== 'fijo') {
+        const caja = cajas[m.cont];
+        if (!caja) continue;
+        y = m.y + m.desplazamiento - caja.scrollTop;
+        const r = caja.getBoundingClientRect();
+        if (y < r.top || y > r.bottom) continue;
+      }
+      const g = ctx.createRadialGradient(m.x, y, 0, m.x, y, 60);
+      g.addColorStop(0, 'rgba(220, 40, 20, 0.10)');
+      g.addColorStop(1, 'rgba(220, 40, 20, 0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(m.x - 60, y - 60, 120, 120);
+    }
+  }
+
+  // Mientras el mapa está abierto, se vuelve a dibujar si se baja por la respuesta o el panel.
+  $effect(() => {
+    if (!mapa) return;
+    const redibujar = () => requestAnimationFrame(dibujar);
+    addEventListener('scroll', redibujar, true);
+    addEventListener('resize', redibujar);
+    return () => {
+      removeEventListener('scroll', redibujar, true);
+      removeEventListener('resize', redibujar);
+    };
+  });
 
   function csv(filas: Record<string, string | number>[]) {
     if (!filas.length) return '';
@@ -356,10 +423,12 @@
   </div>
 {:else if etapa === 'resultados'}
   {#if mapa}
-    <button class="estudio-mapa" onclick={() => (mapa = false)} aria-label="Cerrar el mapa de calor">
-      <canvas bind:this={lienzo}></canvas>
-      <span>Mapa de calor de «{contexto().pantalla}». Toca para cerrar.</span>
-    </button>
+    <!-- El mapa no bloquea la pantalla: se puede bajar por la respuesta y el mapa lo sigue. -->
+    <canvas class="estudio-lienzo" bind:this={lienzo} aria-hidden="true"></canvas>
+    <div class="estudio-barra" role="status">
+      Mapa de calor de «{mapa.pantalla}»
+      <button class="btn tiny" onclick={() => (mapa = null)}>Volver a los resultados</button>
+    </div>
   {:else}
     <div class="estudio-fondo">
       <section class="estudio-caja ancha" aria-labelledby="resultados-titulo">
@@ -382,8 +451,19 @@
         {:else}
           <p>No se registró ninguna mirada.</p>
         {/each}
+        {#if pantallas.length}
+          <h3>Mapas de calor</h3>
+          <p class="estudio-nota">Elige una pantalla: se abre y se dibuja encima dónde miró el participante. Puedes bajar por la respuesta y el mapa la sigue.</p>
+          <ul class="estudio-pantallas">
+            {#each pantallas as p (p.nodo || 'entrada')}
+              <li>
+                <span><strong>{p.pantalla}</strong> · {p.tarea} · {p.miradas} miradas</span>
+                <button class="btn tiny" onclick={() => verMapa(p)}>Ver mapa de calor</button>
+              </li>
+            {/each}
+          </ul>
+        {/if}
         <div class="estudio-botones">
-          <button class="btn" onclick={verMapa}>Ver mapa de calor de esta pantalla</button>
           <button class="btn" onclick={() => descargar(`mirada-${fecha()}.csv`, csv(muestras))}>Descargar la mirada (CSV)</button>
           <button class="btn" onclick={() => descargar(`clics-mouse-${fecha()}.csv`, csv(eventos))}>Descargar clics y mouse (CSV)</button>
           <button class="btn primary" onclick={() => (etapa = 'cerrado')}>Cerrar</button>

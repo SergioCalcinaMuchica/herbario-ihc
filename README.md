@@ -64,6 +64,6 @@ Para evaluar la interfaz con usuarios, Herbario tiene un modo estudio que estima
 3. Acomoda su cara en el cuadro y calibra: mira cada uno de los 9 puntos y hace clic 5 veces en cada uno.
 4. Mira 5 puntos sin hacer clic, para medir la precisión en píxeles (conviene que sea menor a 250).
 5. Hace las tareas. Al terminar pulsa «Terminar» (abajo a la izquierda).
-6. Se muestran, por tarea, el porcentaje de tiempo mirando cada zona y cuándo miró por primera vez la caja de escritura. También se puede ver el mapa de calor de la pantalla abierta y descargar los datos en CSV (la mirada, y los clics y el mouse).
+6. Se muestran, por tarea, el porcentaje de tiempo mirando cada zona y cuándo miró por primera vez la caja de escritura. También aparece la lista de pantallas que vio el participante: al elegir una, se abre y se dibuja encima su mapa de calor (si se baja por la respuesta o el panel, el mapa sigue al contenido). Los datos se pueden descargar en CSV (la mirada, y los clics y el mouse).
 
 El video se procesa solo en el navegador y no se guarda. Los datos se pierden al recargar la página, así que hay que descargarlos antes. WebGazer se carga desde `static/webgazer/webgazer.js` (copia de `node_modules/webgazer/dist/webgazer.js`) como script normal, porque si Vite lo prepara se rompe el modelo de la cara. Los archivos del modelo están en `static/mediapipe/face_mesh` (copiados de `node_modules/webgazer/dist/mediapipe`). Si se actualiza la versión de WebGazer, hay que volver a copiar los dos.

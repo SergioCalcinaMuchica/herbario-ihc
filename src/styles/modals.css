@@ -706,3 +706,7 @@
 .estudio-mapa { position: fixed; inset: 0; z-index: 200; border: 0; padding: 0; background: transparent; cursor: pointer; }
 .estudio-mapa canvas { position: absolute; inset: 0; }
 .estudio-mapa span { position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); padding: 6px 12px; border-radius: 99px; background: var(--panel); box-shadow: var(--shadow-lg); font-size: 13px; color: var(--ink); }
+.estudio-lienzo { position: fixed; inset: 0; z-index: 190; pointer-events: none; }
+.estudio-pantallas { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.estudio-pantallas li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 10px; font-size: 13.5px; }
+.estudio-pantallas strong { color: var(--ink); }
